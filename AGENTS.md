@@ -1,0 +1,9 @@
+-All the variable, function, class and any names shall be in sanskrit devanagari script
+-User facing UI shall be in english
+-All architecture decisions must be documented.
+-All understandings must be documented properly.
+-Testcases must be created for each functionality and requirement properly.
+-All contexts must be documented properly
+-Donot commit or push without explicit instructions.
+-Design docs/Arch docs understanding docs shall be in english with devanagari variable names used if required
+-All user prompts must be recorded in appropriate docs (e.g., docs/gui_architecture/gui_architecture.md for GUI prompts).

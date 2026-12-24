@@ -1,0 +1,344 @@
+{
+  "creator": "nextpnr-ecp5 -- Next Generation Place and Route (Version test)",
+  "modules": {
+    "top": {
+      "attributes": {},
+      "ports": {
+        "clk": {
+          "direction": "input",
+          "bits": [ 2 ]
+        },
+        "rst": {
+          "direction": "input",
+          "bits": [ 3 ]
+        },
+        "data_in": {
+          "direction": "input",
+          "bits": [ 4, 5, 6, 7 ]
+        },
+        "data_out": {
+          "direction": "output",
+          "bits": [ 8, 9, 10, 11 ]
+        },
+        "led": {
+          "direction": "output",
+          "bits": [ 12 ]
+        }
+      },
+      "cells": {
+        "clk_ibuf": {
+          "hide_name": 0,
+          "type": "TRELLIS_IO",
+          "parameters": {
+            "DIR": "INPUT"
+          },
+          "attributes": {
+            "NEXTPNR_BEL": "X0/Y6/PIOA",
+            "src": "top.v:1"
+          },
+          "port_directions": {
+            "B": "inout",
+            "I": "input",
+            "T": "input",
+            "O": "output"
+          },
+          "connections": {
+            "B": [ ],
+            "I": [ ],
+            "T": [ ],
+            "O": [ 2 ]
+          }
+        },
+        "rst_ibuf": {
+          "hide_name": 0,
+          "type": "TRELLIS_IO",
+          "parameters": {
+            "DIR": "INPUT"
+          },
+          "attributes": {
+            "NEXTPNR_BEL": "X0/Y5/PIOA",
+            "src": "top.v:2"
+          },
+          "port_directions": {
+            "B": "inout",
+            "I": "input",
+            "T": "input",
+            "O": "output"
+          },
+          "connections": {
+            "B": [ ],
+            "I": [ ],
+            "T": [ ],
+            "O": [ 3 ]
+          }
+        },
+        "din0_ibuf": {
+          "hide_name": 0,
+          "type": "TRELLIS_IO",
+          "parameters": { "DIR": "INPUT" },
+          "attributes": { "NEXTPNR_BEL": "X0/Y3/PIOA" },
+          "port_directions": { "B": "inout", "I": "input", "T": "input", "O": "output" },
+          "connections": { "B": [], "I": [], "T": [], "O": [ 4 ] }
+        },
+        "din1_ibuf": {
+          "hide_name": 0,
+          "type": "TRELLIS_IO",
+          "parameters": { "DIR": "INPUT" },
+          "attributes": { "NEXTPNR_BEL": "X0/Y2/PIOA" },
+          "port_directions": { "B": "inout", "I": "input", "T": "input", "O": "output" },
+          "connections": { "B": [], "I": [], "T": [], "O": [ 5 ] }
+        },
+        "din2_ibuf": {
+          "hide_name": 0,
+          "type": "TRELLIS_IO",
+          "parameters": { "DIR": "INPUT" },
+          "attributes": { "NEXTPNR_BEL": "X0/Y1/PIOA" },
+          "port_directions": { "B": "inout", "I": "input", "T": "input", "O": "output" },
+          "connections": { "B": [], "I": [], "T": [], "O": [ 6 ] }
+        },
+        "din3_ibuf": {
+          "hide_name": 0,
+          "type": "TRELLIS_IO",
+          "parameters": { "DIR": "INPUT" },
+          "attributes": { "NEXTPNR_BEL": "X0/Y0/PIOA" },
+          "port_directions": { "B": "inout", "I": "input", "T": "input", "O": "output" },
+          "connections": { "B": [], "I": [], "T": [], "O": [ 7 ] }
+        },
+        "dout0_obuf": {
+          "hide_name": 0,
+          "type": "TRELLIS_IO",
+          "parameters": { "DIR": "OUTPUT" },
+          "attributes": { "NEXTPNR_BEL": "X8/Y0/PIOA" },
+          "port_directions": { "B": "inout", "I": "input", "T": "input", "O": "output" },
+          "connections": { "B": [], "I": [ 8 ], "T": [], "O": [] }
+        },
+        "dout1_obuf": {
+          "hide_name": 0,
+          "type": "TRELLIS_IO",
+          "parameters": { "DIR": "OUTPUT" },
+          "attributes": { "NEXTPNR_BEL": "X8/Y1/PIOA" },
+          "port_directions": { "B": "inout", "I": "input", "T": "input", "O": "output" },
+          "connections": { "B": [], "I": [ 9 ], "T": [], "O": [] }
+        },
+        "dout2_obuf": {
+          "hide_name": 0,
+          "type": "TRELLIS_IO",
+          "parameters": { "DIR": "OUTPUT" },
+          "attributes": { "NEXTPNR_BEL": "X8/Y2/PIOA" },
+          "port_directions": { "B": "inout", "I": "input", "T": "input", "O": "output" },
+          "connections": { "B": [], "I": [ 10 ], "T": [], "O": [] }
+        },
+        "dout3_obuf": {
+          "hide_name": 0,
+          "type": "TRELLIS_IO",
+          "parameters": { "DIR": "OUTPUT" },
+          "attributes": { "NEXTPNR_BEL": "X8/Y3/PIOA" },
+          "port_directions": { "B": "inout", "I": "input", "T": "input", "O": "output" },
+          "connections": { "B": [], "I": [ 11 ], "T": [], "O": [] }
+        },
+        "led_obuf": {
+          "hide_name": 0,
+          "type": "TRELLIS_IO",
+          "parameters": { "DIR": "OUTPUT" },
+          "attributes": { "NEXTPNR_BEL": "X8/Y6/PIOA" },
+          "port_directions": { "B": "inout", "I": "input", "T": "input", "O": "output" },
+          "connections": { "B": [], "I": [ 12 ], "T": [], "O": [] }
+        },
+        "lut_xor01": {
+          "hide_name": 0,
+          "type": "LUT4",
+          "parameters": {
+            "INIT": "0110100110010110"
+          },
+          "attributes": {
+            "NEXTPNR_BEL": "X3/Y2/SLICEA_LUT0",
+            "src": "top.v:10"
+          },
+          "port_directions": {
+            "A": "input", "B": "input", "C": "input", "D": "input", "Z": "output"
+          },
+          "connections": {
+            "A": [ 4 ], "B": [ 5 ], "C": [ 6 ], "D": [ 7 ], "Z": [ 20 ]
+          }
+        },
+        "lut_and01": {
+          "hide_name": 0,
+          "type": "LUT4",
+          "parameters": {
+            "INIT": "1000000000000000"
+          },
+          "attributes": {
+            "NEXTPNR_BEL": "X3/Y4/SLICEA_LUT0",
+            "src": "top.v:12"
+          },
+          "port_directions": {
+            "A": "input", "B": "input", "C": "input", "D": "input", "Z": "output"
+          },
+          "connections": {
+            "A": [ 4 ], "B": [ 5 ], "C": [ 6 ], "D": [ 7 ], "Z": [ 21 ]
+          }
+        },
+        "lut_or01": {
+          "hide_name": 0,
+          "type": "LUT4",
+          "parameters": {
+            "INIT": "1111111111111110"
+          },
+          "attributes": {
+            "NEXTPNR_BEL": "X5/Y2/SLICEA_LUT0",
+            "src": "top.v:14"
+          },
+          "port_directions": {
+            "A": "input", "B": "input", "C": "input", "D": "input", "Z": "output"
+          },
+          "connections": {
+            "A": [ 4 ], "B": [ 5 ], "C": [ 6 ], "D": [ 7 ], "Z": [ 22 ]
+          }
+        },
+        "lut_mux": {
+          "hide_name": 0,
+          "type": "LUT4",
+          "parameters": {
+            "INIT": "1100101011001010"
+          },
+          "attributes": {
+            "NEXTPNR_BEL": "X5/Y4/SLICEA_LUT0",
+            "src": "top.v:16"
+          },
+          "port_directions": {
+            "A": "input", "B": "input", "C": "input", "D": "input", "Z": "output"
+          },
+          "connections": {
+            "A": [ 20 ], "B": [ 21 ], "C": [ 22 ], "D": [ 3 ], "Z": [ 12 ]
+          }
+        },
+        "ff_out0": {
+          "hide_name": 0,
+          "type": "TRELLIS_FF",
+          "parameters": {
+            "GSR": "DISABLED",
+            "REGSET": "RESET",
+            "SRMODE": "ASYNC"
+          },
+          "attributes": {
+            "NEXTPNR_BEL": "X3/Y2/SLICEA_FF0",
+            "src": "top.v:20"
+          },
+          "port_directions": {
+            "CLK": "input", "LSR": "input", "DI": "input", "Q": "output"
+          },
+          "connections": {
+            "CLK": [ 2 ], "LSR": [ 3 ], "DI": [ 20 ], "Q": [ 8 ]
+          }
+        },
+        "ff_out1": {
+          "hide_name": 0,
+          "type": "TRELLIS_FF",
+          "parameters": {
+            "GSR": "DISABLED",
+            "REGSET": "RESET",
+            "SRMODE": "ASYNC"
+          },
+          "attributes": {
+            "NEXTPNR_BEL": "X3/Y4/SLICEA_FF0",
+            "src": "top.v:21"
+          },
+          "port_directions": {
+            "CLK": "input", "LSR": "input", "DI": "input", "Q": "output"
+          },
+          "connections": {
+            "CLK": [ 2 ], "LSR": [ 3 ], "DI": [ 21 ], "Q": [ 9 ]
+          }
+        },
+        "ff_out2": {
+          "hide_name": 0,
+          "type": "TRELLIS_FF",
+          "parameters": {
+            "GSR": "DISABLED",
+            "REGSET": "RESET",
+            "SRMODE": "ASYNC"
+          },
+          "attributes": {
+            "NEXTPNR_BEL": "X5/Y2/SLICEA_FF0",
+            "src": "top.v:22"
+          },
+          "port_directions": {
+            "CLK": "input", "LSR": "input", "DI": "input", "Q": "output"
+          },
+          "connections": {
+            "CLK": [ 2 ], "LSR": [ 3 ], "DI": [ 22 ], "Q": [ 10 ]
+          }
+        },
+        "ff_out3": {
+          "hide_name": 0,
+          "type": "TRELLIS_FF",
+          "parameters": {
+            "GSR": "DISABLED",
+            "REGSET": "RESET",
+            "SRMODE": "ASYNC"
+          },
+          "attributes": {
+            "NEXTPNR_BEL": "X5/Y4/SLICEA_FF0",
+            "src": "top.v:23"
+          },
+          "port_directions": {
+            "CLK": "input", "LSR": "input", "DI": "input", "Q": "output"
+          },
+          "connections": {
+            "CLK": [ 2 ], "LSR": [ 3 ], "DI": [ 12 ], "Q": [ 11 ]
+          }
+        },
+        "bram0": {
+          "hide_name": 0,
+          "type": "DP16KD",
+          "parameters": {
+            "DATA_WIDTH_A": "18",
+            "DATA_WIDTH_B": "18"
+          },
+          "attributes": {
+            "NEXTPNR_BEL": "X2/Y5/BRAM0"
+          },
+          "port_directions": {
+            "CLKA": "input", "CLKB": "input", "DOA0": "output", "DOB0": "output"
+          },
+          "connections": {
+            "CLKA": [ 2 ], "CLKB": [ 2 ], "DOA0": [ 30 ], "DOB0": [ 31 ]
+          }
+        },
+        "mult0": {
+          "hide_name": 0,
+          "type": "MULT18X18D",
+          "parameters": {},
+          "attributes": {
+            "NEXTPNR_BEL": "X6/Y5/DSP0"
+          },
+          "port_directions": {
+            "CLK0": "input", "P0": "output"
+          },
+          "connections": {
+            "CLK0": [ 2 ], "P0": [ 32 ]
+          }
+        }
+      },
+      "netnames": {
+        "clk": { "hide_name": 0, "bits": [ 2 ], "attributes": {} },
+        "rst": { "hide_name": 0, "bits": [ 3 ], "attributes": {} },
+        "data_in[0]": { "hide_name": 0, "bits": [ 4 ], "attributes": {} },
+        "data_in[1]": { "hide_name": 0, "bits": [ 5 ], "attributes": {} },
+        "data_in[2]": { "hide_name": 0, "bits": [ 6 ], "attributes": {} },
+        "data_in[3]": { "hide_name": 0, "bits": [ 7 ], "attributes": {} },
+        "data_out[0]": { "hide_name": 0, "bits": [ 8 ], "attributes": {} },
+        "data_out[1]": { "hide_name": 0, "bits": [ 9 ], "attributes": {} },
+        "data_out[2]": { "hide_name": 0, "bits": [ 10 ], "attributes": {} },
+        "data_out[3]": { "hide_name": 0, "bits": [ 11 ], "attributes": {} },
+        "led_net": { "hide_name": 0, "bits": [ 12 ], "attributes": {} },
+        "xor_out": { "hide_name": 0, "bits": [ 20 ], "attributes": {} },
+        "and_out": { "hide_name": 0, "bits": [ 21 ], "attributes": {} },
+        "or_out": { "hide_name": 0, "bits": [ 22 ], "attributes": {} },
+        "bram_doa0": { "hide_name": 0, "bits": [ 30 ], "attributes": {} },
+        "bram_dob0": { "hide_name": 0, "bits": [ 31 ], "attributes": {} },
+        "mult_p0": { "hide_name": 0, "bits": [ 32 ], "attributes": {} }
+      }
+    }
+  }
+}
