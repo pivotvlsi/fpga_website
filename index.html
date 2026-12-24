@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIVOT VLSI | FPGA Fabric Layout Viewer</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#060b1a;color:#e0e0e0}
+
+/* PIVOT glass nav header */
+.glass-nav{position:fixed;top:0;width:100%;height:50px;z-index:200;background:rgba(6,11,26,0.92);backdrop-filter:blur(15px);border-bottom:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;padding:0 20px}
+.glass-nav .nav-brand{display:flex;align-items:center;gap:10px}
+.glass-nav .nav-brand .logo-text{font-size:18px;font-weight:700;color:#00d4ff;letter-spacing:2px}
+.glass-nav .nav-brand .sub-text{font-size:12px;color:#cbd5e1;font-weight:400}
+.glass-nav .nav-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.glass-nav .nav-right a{color:#cbd5e1;text-decoration:none;font-size:13px;font-weight:500;transition:color .2s}
+.glass-nav .nav-right a:hover{color:#00d4ff}
+.glass-nav .load-btn{padding:5px 14px;background:rgba(0,212,255,0.15);color:#00d4ff;border:1px solid rgba(0,212,255,0.3);border-radius:5px;cursor:pointer;font-size:12px;transition:background .2s}
+.glass-nav .load-btn:hover{background:rgba(0,212,255,0.25)}
+
+/* Drop zone */
+#छोडनक्षेत्र{position:absolute;inset:0;top:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;background:#060b1a;transition:opacity .3s}
+#छोडनक्षेत्र.hidden{opacity:0;pointer-events:none}
+#छोडनक्षेत्र .drop-area{width:460px;height:280px;border:3px dashed rgba(0,212,255,0.4);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;cursor:pointer;transition:border-color .2s,background .2s}
+#छोडनक्षेत्र .drop-area.dragover{border-color:#00d4ff;background:rgba(0,212,255,0.05)}
+#छोडनक्षेत्र .drop-area h1{font-size:22px;font-weight:600;color:#00d4ff}
+#छोडनक्षेत्र .drop-area p{font-size:14px;color:#888}
+#छोडनक्षेत्र .example-btn{margin-top:8px;padding:8px 20px;background:rgba(0,212,255,0.15);color:#00d4ff;border:1px solid rgba(0,212,255,0.3);border-radius:6px;cursor:pointer;font-size:13px;transition:background .2s}
+#छोडनक्षेत्र .example-btn:hover{background:rgba(0,212,255,0.25)}
+#छोडनक्षेत्र input[type=file]{display:none}
+#छोडनक्षेत्र .btn{padding:8px 20px;background:#00d4ff;color:#060b1a;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600}
+#छोडनक्षेत्र .btn:hover{background:#33dfff}
+
+/* Error */
+#त्रुटिपट्ट{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#c0392b;color:#fff;padding:10px 24px;border-radius:8px;font-size:14px;z-index:200;display:none}
+
+/* SVG canvas */
+#तन्त्रपट{position:absolute;inset:0;top:50px;display:none}
+#तन्त्रपट svg{width:100%;height:100%}
+
+/* Layer panel */
+#स्तरफलक{position:fixed;top:62px;left:12px;width:200px;background:rgba(6,11,26,0.95);border:1px solid rgba(255,255,255,0.1);border-radius:10px;z-index:150;user-select:none;box-shadow:0 4px 20px rgba(0,0,0,0.5);backdrop-filter:blur(10px)}
+#स्तरफलक .panel-header{padding:10px 14px;font-size:13px;font-weight:700;color:#00d4ff;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.1)}
+#स्तरफलक .panel-header .chevron{transition:transform .2s}
+#स्तरफलक.collapsed .panel-body{display:none}
+#स्तरफलक.collapsed .chevron{transform:rotate(-90deg)}
+#स्तरफलक .panel-body{padding:6px 0}
+.layer-row{display:grid;grid-template-columns:16px 1fr 36px;align-items:center;gap:6px;padding:4px 12px;font-size:12px;cursor:pointer}
+.layer-row:hover{background:rgba(255,255,255,0.05)}
+.layer-swatch{width:14px;height:14px;border-radius:3px;border:1px solid rgba(255,255,255,0.2)}
+.layer-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layer-row input[type=checkbox]{display:none}
+.layer-row .chk{width:14px;height:14px;border:2px solid #666;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#00d4ff;transition:border-color .15s}
+.layer-row input:checked+.chk{border-color:#00d4ff}
+.layer-row input:checked+.chk::after{content:'✓'}
+.opacity-row{display:grid;grid-template-columns:16px 1fr;gap:6px;padding:1px 12px 6px 12px}
+.opacity-row input[type=range]{width:100%;height:4px;-webkit-appearance:none;background:#333;border-radius:2px;outline:none}
+.opacity-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:#00d4ff;cursor:pointer}
+.panel-actions{display:flex;gap:6px;padding:8px 12px;border-top:1px solid #333}
+.panel-actions button{flex:1;padding:4px;font-size:11px;background:rgba(0,212,255,0.08);color:#cbd5e1;border:1px solid rgba(255,255,255,0.15);border-radius:4px;cursor:pointer}
+.panel-actions button:hover{background:rgba(0,212,255,0.15);color:#fff}
+
+/* Floating cards */
+.floating-card{position:absolute;background:rgba(26,26,46,0.97);border:1px solid #4a90d9;border-radius:8px;padding:10px 14px;font-size:12px;max-width:300px;z-index:160;pointer-events:auto;box-shadow:0 4px 16px rgba(0,0,0,0.6)}
+.floating-card h3{font-size:13px;color:#00d4ff;margin-bottom:6px}
+.floating-card table{border-collapse:collapse;width:100%}
+.floating-card td,.floating-card th{padding:2px 6px;border:1px solid #333;text-align:center;font-size:11px}
+.floating-card th{background:#2a2a4a;color:#00d4ff}
+.floating-card .close-btn{position:absolute;top:4px;right:8px;cursor:pointer;color:#888;font-size:14px}
+.floating-card .close-btn:hover{color:#fff}
+
+/* Hover effects */
+.clickable{cursor:pointer}
+path.clickable:hover{stroke-width:2.5 !important;filter:brightness(1.4)}
+[data-type="lut"]:hover polygon,[data-type="ff"]:hover rect,[data-type="iob"]:hover polygon,[data-type="bram"]:hover rect,[data-type="dsp"]:hover rect{filter:brightness(1.3)}
+[data-type="switch"]:hover rect{filter:brightness(1.5)}
+
+/* Net highlight state */
+path.net-highlight{stroke-width:2.5 !important;filter:drop-shadow(0 0 3px currentColor)}
+
+/* Toolbar */
+#उपकरणपट्ट{position:fixed;bottom:12px;right:12px;display:none;gap:6px;z-index:150}
+#उपकरणपट्ट button{padding:6px 12px;background:rgba(6,11,26,0.92);color:#cbd5e1;border:1px solid rgba(255,255,255,0.15);border-radius:6px;cursor:pointer;font-size:11px;backdrop-filter:blur(10px);transition:background .2s}
+#उपकरणपट्ट button:hover{background:rgba(0,212,255,0.15);color:#00d4ff}
+
+/* Info bar */
+#सूचनापट्ट{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:none;background:rgba(6,11,26,0.9);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:4px 14px;font-size:11px;color:#888;z-index:140;backdrop-filter:blur(10px);white-space:nowrap}
+#सूचनापट्ट span{color:#00d4ff;font-weight:600;margin:0 2px}
+
+/* Keyboard hint */
+.kbd-hint{position:fixed;bottom:40px;right:12px;display:none;color:#555;font-size:10px;z-index:140}
+</style>
+</head>
+<body>
+
+<!-- PIVOT Glass Nav -->
+<header class="glass-nav">
+  <div class="nav-brand">
+    <span class="logo-text">PIVOT VLSI</span>
+    <span class="sub-text">FPGA Fabric Viewer</span>
+  </div>
+  <div class="nav-right">
+    <a href="https://pivotvlsi.in" target="_blank">pivotvlsi.in</a>
+    <button class="load-btn" id="नवीनफलकबटन" style="display:none">Load Another</button>
+  </div>
+</header>
+
+<!-- Drop Zone -->
+<div id="छोडनक्षेत्र">
+  <div class="drop-area" id="छोडनबक्स">
+    <h1>FPGA Fabric Layout Viewer</h1>
+    <p>Drop a post-PnR .json file here</p>
+    <p style="font-size:12px;color:#666">(nextpnr --write or Yosys write_json)</p>
+    <label class="btn">
+      Choose File
+      <input type="file" id="फलकनिवेश" accept=".json">
+    </label>
+    <button class="example-btn" id="उदाहरणबटन">Load Example Design</button>
+    <p style="font-size:11px;color:#555;margin-top:4px">ECP5 — 4 LUTs, 4 FFs, 1 BRAM, 1 DSP, 11 IOBs</p>
+  </div>
+</div>
+
+<!-- Error bar -->
+<div id="त्रुटिपट्ट"></div>
+
+<!-- Fabric canvas -->
+<div id="तन्त्रपट"></div>
+
+<!-- Layer panel (created by JS) -->
+
+<!-- Toolbar -->
+<div id="उपकरणपट्ट">
+  <button id="दृश्यसमायोजन" title="Zoom to Fit (F)">Fit</button>
+  <button id="निर्यातSVG" title="Export SVG">SVG</button>
+  <button id="निर्यातPNG" title="Export PNG">PNG</button>
+</div>
+
+<!-- Info bar -->
+<div id="सूचनापट्ट"></div>
+
+<!-- Keyboard hint -->
+<div class="kbd-hint" id="कुञ्जीसङ्केत">Keys: 1-0 toggle layers · F fit · Esc close</div>
+
+<script>
+'use strict';
+
+// ============================================================
+// स्तरविन्यासः (Layer Configuration)
+// ============================================================
+const स्तरविन्यासः = [
+  { नाम: 'स्तर-जालिका',  शीर्षकम्: 'Grid',        वर्णः: '#555555', दृश्यम्: true,  अपारदर्शिता: 0.4, क्रमः: 0 },
+  { नाम: 'स्तर-स्विच',   शीर्षकम्: 'Switch',      वर्णः: '#888888', दृश्यम्: true,  अपारदर्शिता: 1.0, क्रमः: 1 },
+  { नाम: 'स्तर-ब्राम',   शीर्षकम्: 'BRAM',        वर्णः: '#9B59B6', दृश्यम्: true,  अपारदर्शिता: 1.0, क्रमः: 2 },
+  { नाम: 'स्तर-डीएसपी',  शीर्षकम्: 'DSP',         वर्णः: '#1ABC9C', दृश्यम्: true,  अपारदर्शिता: 1.0, क्रमः: 3 },
+  { नाम: 'स्तर-सारणी',   शीर्षकम्: 'LUT',         वर्णः: '#4A90D9', दृश्यम्: true,  अपारदर्शिता: 1.0, क्रमः: 4 },
+  { नाम: 'स्तर-विलम्बक', शीर्षकम्: 'FF',          वर्णः: '#2ECC71', दृश्यम्: true,  अपारदर्शिता: 1.0, क्रमः: 5 },
+  { नाम: 'स्तर-पाद',     शीर्षकम्: 'IOB',         वर्णः: '#E67E22', दृश्यम्: true,  अपारदर्शिता: 1.0, क्रमः: 6 },
+  { नाम: 'स्तर-जाल',     शीर्षकम्: 'Nets',        वर्णः: '#E74C3C', दृश्यम्: true,  अपारदर्शिता: 0.7, क्रमः: 7 },
+  { नाम: 'स्तर-घटिजाल',  शीर्षकम्: 'Clock Nets',  वर्णः: '#FF5252', दृश्यम्: true,  अपारदर्शिता: 0.8, क्रमः: 8 },
+  { नाम: 'स्तर-नामपट्ट',  शीर्षकम्: 'Labels',      वर्णः: '#FFFFFF', दृश्यम्: false, अपारदर्शिता: 1.0, क्रमः: 9 },
+];
+
+// ============================================================
+// Constants
+// ============================================================
+const कोष्ठिकाआकार = 80;   // tile size in SVG units
+const कोष्ठिकाअन्तर = 40;  // gap between tiles (for switch matrices)
+const कदम = कोष्ठिकाआकार + कोष्ठिकाअन्तर; // total step per grid cell
+const xmlns = 'http://www.w3.org/2000/svg';
+
+// ============================================================
+// LUT type patterns
+// ============================================================
+const सारणीप्रकाराः = ['LUT4','LUT2','LUT3','LUT5','LUT6','SB_LUT4','OXIDE_COMB','TRELLIS_COMB'];
+const विलम्बकप्रकाराः = ['TRELLIS_FF','SB_DFF','SB_DFFE','SB_DFFR','SB_DFFSR','OXIDE_FF'];
+const पादप्रकाराः = ['TRELLIS_IO','SB_IO','SB_IO_OD','OXIDE_BUFIO'];
+const ब्रामप्रकाराः = ['DP16KD','PDPW16KD','SP16KD','SB_RAM40_4K','OXIDE_EBR'];
+const डीएसपीप्रकाराः = ['MULT18X18D','MULT9X9D','ALU54B','SB_MAC16','OXIDE_DSP'];
+
+function कोष्ठिकावर्गः(प्रकार) {
+  if (सारणीप्रकाराः.some(प => प्रकार.includes(प))) return 'LUT';
+  if (विलम्बकप्रकाराः.some(प => प्रकार.includes(प))) return 'FF';
+  if (पादप्रकाराः.some(प => प्रकार.includes(प))) return 'IOB';
+  if (ब्रामप्रकाराः.some(प => प्रकार.includes(प))) return 'BRAM';
+  if (डीएसपीप्रकाराः.some(प => प्रकार.includes(प))) return 'DSP';
+  return 'OTHER';
+}
+
+// ============================================================
+// बेलविश्लेषक (BEL Parser) — parse NEXTPNR_BEL → {x, y, bel}
+// ============================================================
+function बेलविश्लेषणम्(बेलपाठ) {
+  if (!बेलपाठ) return null;
+  const मेल = बेलपाठ.match(/X(\d+)\/Y(\d+)\/(.+)/);
+  if (!मेल) return null;
+  return { क्ष: parseInt(मेल[1]), य: parseInt(मेल[2]), बेल: मेल[3] };
+}
+
+// ============================================================
+// INIT decoder
+// ============================================================
+function आरम्भविश्लेषणम्(आरम्भपाठ) {
+  if (!आरम्भपाठ) return null;
+  let मूल्यम्;
+  if (आरम्भपाठ.startsWith('0x') || आरम्भपाठ.startsWith('0X')) {
+    मूल्यम् = BigInt(आरम्भपाठ);
+  } else {
+    // binary string like "0110100110010110"
+    मूल्यम् = BigInt('0b' + आरम्भपाठ);
+  }
+  const आकार = आरम्भपाठ.startsWith('0x') || आरम्भपाठ.startsWith('0X')
+    ? (आरम्भपाठ.length - 2) * 4
+    : आरम्भपाठ.length;
+  const सारणी = [];
+  for (let i = 0; i < आकार; i++) {
+    सारणी.push(((मूल्यम् >> BigInt(i)) & 1n) === 1n);
+  }
+  return सारणी;
+}
+
+// ============================================================
+// जेसनविश्लेषक (JSON Parser)
+// ============================================================
+function जेसनविश्लेषणम्(पाठ) {
+  let आँकडाः;
+  try { आँकडाः = JSON.parse(पाठ); } catch(e) { throw new Error('Invalid JSON: ' + e.message); }
+
+  if (!आँकडाः.modules) throw new Error('Invalid netlist: missing "modules" field');
+
+  const खण्डनामानि = Object.keys(आँकडाः.modules);
+  if (खण्डनामानि.length === 0) throw new Error('No modules found');
+  const मुख्यखण्ड = आँकडाः.modules[खण्डनामानि[0]];
+
+  const कोष्ठिकासूची = मुख्यखण्ड.cells || {};
+  const जालनामानि = मुख्यखण्ड.netnames || {};
+
+  // Build net name lookup: bitId → name
+  const जालनामसूची = {};
+  for (const [नाम, आँकड] of Object.entries(जालनामानि)) {
+    for (const बिट of (आँकड.bits || [])) {
+      if (typeof बिट === 'number') जालनामसूची[बिट] = नाम;
+    }
+  }
+
+  const सारणीकोष्ठिकाः = [];
+  const विलम्बकाः = [];
+  const पादकोष्ठिकाः = [];
+  const ब्रामकोष्ठिकाः = [];
+  const डीएसपीकोष्ठिकाः = [];
+  let अधिकतमक्ष = 0, अधिकतमय = 0;
+
+  // Net tracking: bitId → { drivers:[], sinks:[] }
+  const जालसूची = {};
+  function जालप्राप्तिः(बिट) {
+    if (!जालसूची[बिट]) जालसूची[बिट] = { चालकाः: [], ग्राहकाः: [] };
+    return जालसूची[बिट];
+  }
+
+  for (const [नाम, कोष्ठिका] of Object.entries(कोष्ठिकासूची)) {
+    const वर्ग = कोष्ठिकावर्गः(कोष्ठिका.type);
+    const स्थानम् = बेलविश्लेषणम्(कोष्ठिका.attributes?.NEXTPNR_BEL);
+    if (स्थानम्) {
+      अधिकतमक्ष = Math.max(अधिकतमक्ष, स्थानम्.क्ष);
+      अधिकतमय = Math.max(अधिकतमय, स्थानम्.य);
+    }
+
+    // Track connections for nets
+    const दिशासूची = कोष्ठिका.port_directions || {};
+    const सम्बन्धाः = कोष्ठिका.connections || {};
+    for (const [द्वार, बिट्स्] of Object.entries(सम्बन्धाः)) {
+      for (const बिट of बिट्स्) {
+        if (typeof बिट !== 'number') continue;
+        const दिशा = दिशासूची[द्वार] || 'input';
+        const जालम् = जालप्राप्तिः(बिट);
+        if (दिशा === 'output') {
+          जालम्.चालकाः.push({ कोष्ठिका: नाम, द्वारम्: द्वार });
+        } else {
+          जालम्.ग्राहकाः.push({ कोष्ठिका: नाम, द्वारम्: द्वार });
+        }
+      }
+    }
+
+    const मूलआँकड = { नाम, प्रकार: कोष्ठिका.type, स्थानम्, प्राचलाः: कोष्ठिका.parameters || {} };
+
+    if (वर्ग === 'LUT') {
+      const आरम्भ = कोष्ठिका.parameters?.INIT || null;
+      सारणीकोष्ठिकाः.push({ ...मूलआँकड, आरम्भमूल्यम्: आरम्भ, सत्यसारणी: आरम्भविश्लेषणम्(आरम्भ), सम्बन्धाः });
+    } else if (वर्ग === 'FF') {
+      विलम्बकाः.push({ ...मूलआँकड, सम्बन्धाः });
+    } else if (वर्ग === 'IOB') {
+      const दिशा = कोष्ठिका.parameters?.DIR === 'OUTPUT' ? 'output' : कोष्ठिका.parameters?.DIR === 'BIDIR' ? 'inout' : 'input';
+      पादकोष्ठिकाः.push({ ...मूलआँकड, दिशा });
+    } else if (वर्ग === 'BRAM') {
+      ब्रामकोष्ठिकाः.push(मूलआँकड);
+    } else if (वर्ग === 'DSP') {
+      डीएसपीकोष्ठिकाः.push(मूलआँकड);
+    }
+  }
+
+  // Build net list with names and color
+  const वर्णपट = ['#E74C3C','#3498DB','#2ECC71','#F39C12','#9B59B6','#1ABC9C','#E67E22','#EC407A','#26C6DA','#AB47BC','#FFA726','#66BB6A','#42A5F5','#EF5350','#FFCA28'];
+  let वर्णसूची = 0;
+  const जालानि = [];
+  const घटिजालसङ्ख्याः = new Set();
+
+  // Detect clock nets: nets connected to CLK ports
+  for (const [बिट, जालम्] of Object.entries(जालसूची)) {
+    const अस्तिघटि = [...जालम्.चालकाः, ...जालम्.ग्राहकाः].some(स => स.द्वारम् === 'CLK' || स.द्वारम_ === 'CLKA' || स.द्वारम् === 'CLKB' || स.द्वारम् === 'CLK0');
+    if (अस्तिघटि) घटिजालसङ्ख्याः.add(parseInt(बिट));
+  }
+
+  for (const [बिट, जालम्] of Object.entries(जालसूची)) {
+    const सङ्ख्या = parseInt(बिट);
+    जालानि.push({
+      सङ्ख्या,
+      नाम: जालनामसूची[सङ्ख्या] || `net_${सङ्ख्या}`,
+      चालकाः: जालम्.चालकाः,
+      ग्राहकाः: जालम्.ग्राहकाः,
+      वर्णः: वर्णपट[वर्णसूची++ % वर्णपट.length],
+      अस्तिघटि: घटिजालसङ्ख्याः.has(सङ्ख्या)
+    });
+  }
+
+  // Cell placement lookup for net routing
+  const स्थानसूची = {};
+  for (const सूची of [सारणीकोष्ठिकाः, विलम्बकाः, पादकोष्ठिकाः, ब्रामकोष्ठिकाः, डीएसपीकोष्ठिकाः]) {
+    for (const क of सूची) {
+      if (क.स्थानम्) स्थानसूची[क.नाम] = क.स्थानम्;
+    }
+  }
+
+  return {
+    सारणीकोष्ठिकाः, विलम्बकाः, पादकोष्ठिकाः, ब्रामकोष्ठिकाः, डीएसपीकोष्ठिकाः,
+    जालानि, घटिजालसङ्ख्याः, स्थानसूची, जालनामसूची,
+    जालसीमा: { अधिकतमक्ष, अधिकतमय }
+  };
+}
+
+// ============================================================
+// SVG helpers
+// ============================================================
+function नवतत्त्वम्(टैग, गुणाः = {}) {
+  const त = document.createElementNS(xmlns, टैग);
+  for (const [क, म] of Object.entries(गुणाः)) त.setAttribute(क, म);
+  return त;
+}
+
+function जालकक्ष(क्ष) { return क्ष * कदम + कोष्ठिकाअन्तर; }
+function जालकय(य, अधिकतमय) { return (अधिकतमय - य) * कदम + कोष्ठिकाअन्तर; }
+
+// ============================================================
+// तन्त्रचित्रक (Fabric Renderer)
+// ============================================================
+function तन्त्रचित्रणम्(फलम्) {
+  const { सारणीकोष्ठिकाः, विलम्बकाः, पादकोष्ठिकाः, ब्रामकोष्ठिकाः, डीएसपीकोष्ठिकाः, जालानि, स्थानसूची, जालसीमा } = फलम्;
+  const { अधिकतमक्ष, अधिकतमय } = जालसीमा;
+
+  const चौ = (अधिकतमक्ष + 1) * कदम + कोष्ठिकाअन्तर * 2;
+  const ऊँ = (अधिकतमय + 1) * कदम + कोष्ठिकाअन्तर * 2;
+
+  const svg = नवतत्त्वम्('svg', { viewBox: `${-कोष्ठिकाअन्तर} ${-कोष्ठिकाअन्तर} ${चौ + कोष्ठिकाअन्तर} ${ऊँ + कोष्ठिकाअन्तर}`, preserveAspectRatio: 'xMidYMid meet' });
+
+  // Create layer groups in draw order
+  const स्तराः = {};
+  for (const स्तर of स्तरविन्यासः) {
+    const g = नवतत्त्वम्('g', { id: स्तर.नाम });
+    if (!स्तर.दृश्यम्) g.style.display = 'none';
+    g.style.opacity = स्तर.अपारदर्शिता;
+    svg.appendChild(g);
+    स्तराः[स्तर.नाम] = g;
+  }
+
+  const yx = (य) => जालकय(य, अधिकतमय);
+
+  // --- Grid layer ---
+  const जालिका = स्तराः['स्तर-जालिका'];
+  for (let x = 0; x <= अधिकतमक्ष; x++) {
+    for (let y = 0; y <= अधिकतमय; y++) {
+      const rx = जालकक्ष(x), ry = yx(y);
+      जालिका.appendChild(नवतत्त्वम्('rect', { x: rx, y: ry, width: कोष्ठिकाआकार, height: कोष्ठिकाआकार, fill: 'none', stroke: '#2a2a4a', 'stroke-width': '0.5' }));
+      // Coordinate label
+      const lbl = नवतत्त्वम्('text', { x: rx + 2, y: ry + कोष्ठिकाआकार - 2, fill: '#333', 'font-size': '7', 'font-family': 'monospace' });
+      lbl.textContent = `${x},${y}`;
+      जालिका.appendChild(lbl);
+    }
+  }
+
+  // --- Switch layer ---
+  // Build switch usage map: for each grid point, which nets pass through
+  const स्विचजालसूची = {};
+  function स्विचकुञ्जी(x, y) { return `${x},${y}`; }
+
+  // After nets are built, we'll populate switch usage — do it now with a pre-pass
+  // For each net wire: determine which switch points it traverses
+  function स्विचपूर्वगणनम्() {
+    for (const जालम् of जालानि) {
+      for (const चालक of जालम्.चालकाः) {
+        const चस्थानम् = स्थानसूची[चालक.कोष्ठिका];
+        if (!चस्थानम्) continue;
+        for (const ग्राहक of जालम्.ग्राहकाः) {
+          const गस्थानम् = स्थानसूची[ग्राहक.कोष्ठिका];
+          if (!गस्थानम्) continue;
+          // Manhattan route passes through intermediate grid points
+          const x1 = चस्थानम्.क्ष, y1 = चस्थानम्.य;
+          const x2 = गस्थानम्.क्ष, y2 = गस्थानम्.य;
+          const xMin = Math.min(x1, x2), xMax = Math.max(x1, x2);
+          const yMin = Math.min(y1, y2), yMax = Math.max(y1, y2);
+          // Horizontal segment at y1, then vertical at x2
+          for (let x = xMin; x <= xMax; x++) {
+            const क = स्विचकुञ्जी(x, y1);
+            if (!स्विचजालसूची[क]) स्विचजालसूची[क] = new Set();
+            स्विचजालसूची[क].add(जालम्.नाम);
+          }
+          for (let y = yMin; y <= yMax; y++) {
+            const क = स्विचकुञ्जी(x2, y);
+            if (!स्विचजालसूची[क]) स्विचजालसूची[क] = new Set();
+            स्विचजालसूची[क].add(जालम्.नाम);
+          }
+        }
+      }
+    }
+  }
+  स्विचपूर्वगणनम्();
+
+  const स्विच = स्तराः['स्तर-स्विच'];
+  for (let x = 0; x <= अधिकतमक्ष; x++) {
+    for (let y = 0; y <= अधिकतमय; y++) {
+      const cx = जालकक्ष(x) - कोष्ठिकाअन्तर / 2;
+      const cy = yx(y) - कोष्ठिकाअन्तर / 2;
+      const क = स्विचकुञ्जी(x, y);
+      const जालसमूह = स्विचजालसूची[क];
+      const सक्रिय = जालसमूह && जालसमूह.size > 0;
+      const जालसङ्ख्या = सक्रिय ? जालसमूह.size : 0;
+      const sz = कोष्ठिकाअन्तर * 0.6;
+
+      const g = नवतत्त्वम्('g', { 'data-type': 'switch', 'data-x': x, 'data-y': y, class: 'clickable' });
+      // Background box — active switches glow
+      g.appendChild(नवतत्त्वम्('rect', {
+        x: cx - sz/2, y: cy - sz/2, width: sz, height: sz,
+        fill: सक्रिय ? '#1a2a3a' : '#1e1e3a',
+        stroke: सक्रिय ? '#00d4ff' : '#444',
+        'stroke-width': सक्रिय ? '0.8' : '0.4',
+        rx: '2'
+      }));
+      // Crossbar lines
+      g.appendChild(नवतत्त्वम्('line', { x1: cx - sz/2, y1: cy, x2: cx + sz/2, y2: cy, stroke: सक्रिय ? '#00d4ff' : '#555', 'stroke-width': '0.3' }));
+      g.appendChild(नवतत्त्वम्('line', { x1: cx, y1: cy - sz/2, x2: cx, y2: cy + sz/2, stroke: सक्रिय ? '#00d4ff' : '#555', 'stroke-width': '0.3' }));
+      // Active dot at center for active switches
+      if (सक्रिय) {
+        g.appendChild(नवतत्त्वम्('circle', { cx, cy, r: '2', fill: '#00d4ff', opacity: '0.7' }));
+        // Show net count
+        if (जालसङ्ख्या > 1) {
+          const nt = नवतत्त्वम्('text', { x: cx, y: cy + 1.5, fill: '#fff', 'font-size': '4', 'text-anchor': 'middle', 'font-weight': 'bold' });
+          nt.textContent = जालसङ्ख्या;
+          g.appendChild(nt);
+        }
+      }
+      // Store net names for click interaction
+      g._स्विचजालानि = जालसमूह ? [...जालसमूह] : [];
+      स्विच.appendChild(g);
+    }
+  }
+
+  // --- BRAM layer ---
+  const ब्राम = स्तराः['स्तर-ब्राम'];
+  for (const क of ब्रामकोष्ठिकाः) {
+    if (!क.स्थानम्) continue;
+    const rx = जालकक्ष(क.स्थानम्.क्ष), ry = yx(क.स्थानम्.य);
+    const g = नवतत्त्वम्('g', { 'data-type': 'bram', 'data-name': क.नाम, class: 'clickable' });
+    g.appendChild(नवतत्त्वम्('rect', { x: rx + 4, y: ry + 4, width: कोष्ठिकाआकार - 8, height: कोष्ठिकाआकार - 8, fill: '#2d1f4e', stroke: '#9B59B6', 'stroke-width': '1.5', rx: '4' }));
+    const t = नवतत्त्वम्('text', { x: rx + कोष्ठिकाआकार/2, y: ry + कोष्ठिकाआकार/2 - 6, fill: '#9B59B6', 'font-size': '9', 'text-anchor': 'middle', 'font-weight': 'bold' });
+    t.textContent = 'BRAM';
+    g.appendChild(t);
+    const n = नवतत्त्वम्('text', { x: rx + कोष्ठिकाआकार/2, y: ry + कोष्ठिकाआकार/2 + 6, fill: '#7a5ba0', 'font-size': '6', 'text-anchor': 'middle' });
+    n.textContent = क.नाम.length > 12 ? क.नाम.slice(0,12) + '…' : क.नाम;
+    g.appendChild(n);
+    g._प्राचलाः = क.प्राचलाः;
+    g._नाम = क.नाम;
+    g._प्रकार = क.प्रकार;
+    g._स्थानम् = क.स्थानम्;
+    ब्राम.appendChild(g);
+  }
+
+  // --- DSP layer ---
+  const डीएसपी = स्तराः['स्तर-डीएसपी'];
+  for (const क of डीएसपीकोष्ठिकाः) {
+    if (!क.स्थानम्) continue;
+    const rx = जालकक्ष(क.स्थानम्.क्ष), ry = yx(क.स्थानम्.य);
+    const g = नवतत्त्वम्('g', { 'data-type': 'dsp', 'data-name': क.नाम, class: 'clickable' });
+    g.appendChild(नवतत्त्वम्('rect', { x: rx + 4, y: ry + 4, width: कोष्ठिकाआकार - 8, height: कोष्ठिकाआकार - 8, fill: '#0d3b3b', stroke: '#1ABC9C', 'stroke-width': '1.5', rx: '4' }));
+    const t = नवतत्त्वम्('text', { x: rx + कोष्ठिकाआकार/2, y: ry + कोष्ठिकाआकार/2 - 6, fill: '#1ABC9C', 'font-size': '9', 'text-anchor': 'middle', 'font-weight': 'bold' });
+    t.textContent = 'DSP';
+    g.appendChild(t);
+    const n = नवतत्त्वम्('text', { x: rx + कोष्ठिकाआकार/2, y: ry + कोष्ठिकाआकार/2 + 6, fill: '#148f7a', 'font-size': '6', 'text-anchor': 'middle' });
+    n.textContent = क.नाम.length > 12 ? क.नाम.slice(0,12) + '…' : क.नाम;
+    g.appendChild(n);
+    g._प्राचलाः = क.प्राचलाः;
+    g._नाम = क.नाम;
+    g._प्रकार = क.प्रकार;
+    g._स्थानम् = क.स्थानम्;
+    डीएसपी.appendChild(g);
+  }
+
+  // --- LUT layer ---
+  const सारणी = स्तराः['स्तर-सारणी'];
+  for (const क of सारणीकोष्ठिकाः) {
+    if (!क.स्थानम्) continue;
+    const rx = जालकक्ष(क.स्थानम्.क्ष), ry = yx(क.स्थानम्.य);
+    const g = नवतत्त्वम्('g', { 'data-type': 'lut', 'data-name': क.नाम, class: 'clickable' });
+
+    // Trapezoid shape
+    const w = कोष्ठिकाआकार * 0.6, h = कोष्ठिकाआकार * 0.55;
+    const cx = rx + कोष्ठिकाआकार / 2, cy = ry + कोष्ठिकाआकार * 0.35;
+    const indent = 8;
+    const points = `${cx - w/2},${cy - h/2} ${cx + w/2},${cy - h/2 + indent} ${cx + w/2},${cy + h/2 - indent} ${cx - w/2},${cy + h/2}`;
+    g.appendChild(नवतत्त्वम्('polygon', { points, fill: '#1a2a4a', stroke: '#4A90D9', 'stroke-width': '1.2' }));
+
+    // LUT label
+    const lt = नवतत्त्वम्('text', { x: cx, y: cy - 4, fill: '#4A90D9', 'font-size': '8', 'text-anchor': 'middle', 'font-weight': 'bold' });
+    lt.textContent = क.प्रकार;
+    g.appendChild(lt);
+
+    // INIT label
+    if (क.आरम्भमूल्यम्) {
+      const initHex = क.आरम्भमूल्यम्.length > 8 ? क.आरम्भमूल्यम्.slice(0,8) + '…' : क.आरम्भमूल्यम्;
+      const it = नवतत्त्वम्('text', { x: cx, y: cy + 7, fill: '#3a6a9a', 'font-size': '6', 'text-anchor': 'middle', 'font-family': 'monospace' });
+      it.textContent = initHex;
+      g.appendChild(it);
+    }
+
+    // Input pin stubs (left side)
+    const pinCount = 4;
+    for (let i = 0; i < pinCount; i++) {
+      const py = cy - h/2 + (h / (pinCount + 1)) * (i + 1);
+      g.appendChild(नवतत्त्वम्('line', { x1: cx - w/2 - 10, y1: py, x2: cx - w/2, y2: py, stroke: '#4A90D9', 'stroke-width': '0.8' }));
+      const pl = नवतत्त्वम्('text', { x: cx - w/2 - 12, y: py + 2.5, fill: '#3a6a9a', 'font-size': '5', 'text-anchor': 'end' });
+      pl.textContent = `I${i}`;
+      g.appendChild(pl);
+    }
+    // Output pin stub (right side)
+    const opy = cy;
+    g.appendChild(नवतत्त्वम्('line', { x1: cx + w/2, y1: opy, x2: cx + w/2 + 10, y2: opy, stroke: '#4A90D9', 'stroke-width': '0.8' }));
+    const ol = नवतत्त्वम्('text', { x: cx + w/2 + 12, y: opy + 2.5, fill: '#3a6a9a', 'font-size': '5', 'text-anchor': 'start' });
+    ol.textContent = 'O';
+    g.appendChild(ol);
+
+    // Cell name (small)
+    const nt = नवतत्त्वम्('text', { x: cx, y: ry + कोष्ठिकाआकार - 6, fill: '#4a6a8a', 'font-size': '5', 'text-anchor': 'middle' });
+    nt.textContent = क.नाम.length > 14 ? क.नाम.slice(0,14) + '…' : क.नाम;
+    g.appendChild(nt);
+
+    // Store truth table data for click handler
+    g._सत्यसारणी = क.सत्यसारणी;
+    g._आरम्भमूल्यम् = क.आरम्भमूल्यम्;
+    g._नाम = क.नाम;
+
+    सारणी.appendChild(g);
+  }
+
+  // --- FF layer ---
+  const विलम्बक = स्तराः['स्तर-विलम्बक'];
+  for (const क of विलम्बकाः) {
+    if (!क.स्थानम्) continue;
+    const rx = जालकक्ष(क.स्थानम्.क्ष), ry = yx(क.स्थानम्.य);
+    const g = नवतत्त्वम्('g', { 'data-type': 'ff', 'data-name': क.नाम, class: 'clickable' });
+
+    const bx = rx + कोष्ठिकाआकार * 0.6, by = ry + कोष्ठिकाआकार * 0.55;
+    const bw = 22, bh = 20;
+    g.appendChild(नवतत्त्वम्('rect', { x: bx, y: by, width: bw, height: bh, fill: '#1a3a2a', stroke: '#2ECC71', 'stroke-width': '1', rx: '2' }));
+    // Clock triangle
+    g.appendChild(नवतत्त्वम्('polygon', { points: `${bx},${by + bh - 3} ${bx + 5},${by + bh - 7} ${bx},${by + bh - 11}`, fill: 'none', stroke: '#2ECC71', 'stroke-width': '0.6' }));
+    // D and Q labels
+    const dl = नवतत्त्वम्('text', { x: bx + 4, y: by + 8, fill: '#2ECC71', 'font-size': '5' });
+    dl.textContent = 'D';
+    g.appendChild(dl);
+    const ql = नवतत्त्वम्('text', { x: bx + bw - 4, y: by + 8, fill: '#2ECC71', 'font-size': '5', 'text-anchor': 'end' });
+    ql.textContent = 'Q';
+    g.appendChild(ql);
+
+    g._नाम = क.नाम;
+    g._प्रकार = क.प्रकार;
+    g._प्राचलाः = क.प्राचलाः;
+    g._स्थानम् = क.स्थानम्;
+    g._सम्बन्धाः = क.सम्बन्धाः;
+    विलम्बक.appendChild(g);
+  }
+
+  // --- IOB layer ---
+  const पाद = स्तराः['स्तर-पाद'];
+  for (const क of पादकोष्ठिकाः) {
+    if (!क.स्थानम्) continue;
+    const rx = जालकक्ष(क.स्थानम्.क्ष), ry = yx(क.स्थानम्.य);
+    const g = नवतत्त्वम्('g', { 'data-type': 'iob', 'data-name': क.नाम, class: 'clickable' });
+
+    const cx = rx + कोष्ठिकाआकार / 2, cy = ry + कोष्ठिकाआकार / 2;
+    const sz = 14;
+
+    if (क.दिशा === 'input') {
+      // Triangle pointing right (into chip)
+      g.appendChild(नवतत्त्वम्('polygon', { points: `${cx - sz},${cy - sz} ${cx + sz},${cy} ${cx - sz},${cy + sz}`, fill: '#3a2a0a', stroke: '#E67E22', 'stroke-width': '1.2' }));
+    } else if (क.दिशा === 'output') {
+      // Triangle pointing left (out of chip)
+      g.appendChild(नवतत्त्वम्('polygon', { points: `${cx + sz},${cy - sz} ${cx - sz},${cy} ${cx + sz},${cy + sz}`, fill: '#3a2a0a', stroke: '#E67E22', 'stroke-width': '1.2' }));
+    } else {
+      // Diamond for bidir
+      g.appendChild(नवतत्त्वम्('polygon', { points: `${cx},${cy - sz} ${cx + sz},${cy} ${cx},${cy + sz} ${cx - sz},${cy}`, fill: '#3a2a0a', stroke: '#E67E22', 'stroke-width': '1.2' }));
+    }
+
+    // Direction label
+    const dt = नवतत्त्वम्('text', { x: cx, y: cy + 2, fill: '#E67E22', 'font-size': '6', 'text-anchor': 'middle', 'font-weight': 'bold' });
+    dt.textContent = क.दिशा === 'input' ? 'I' : क.दिशा === 'output' ? 'O' : 'B';
+    g.appendChild(dt);
+
+    // Pin name
+    const pn = नवतत्त्वम्('text', { x: cx, y: cy + sz + 8, fill: '#a06020', 'font-size': '5', 'text-anchor': 'middle' });
+    pn.textContent = क.नाम.length > 12 ? क.नाम.slice(0,12) + '…' : क.नाम;
+    g.appendChild(pn);
+
+    g._नाम = क.नाम;
+    g._प्रकार = क.प्रकार;
+    g._दिशा = क.दिशा;
+    g._स्थानम् = क.स्थानम्;
+    पाद.appendChild(g);
+  }
+
+  // --- Net wires (data nets) ---
+  const जालस्तर = स्तराः['स्तर-जाल'];
+  const घटिस्तर = स्तराः['स्तर-घटिजाल'];
+
+  // SVG arrowhead marker
+  const देफ = नवतत्त्वम्('defs');
+  const बाणम् = नवतत्त्वम्('marker', { id: 'arrowHead', viewBox: '0 0 6 6', refX: '5', refY: '3', markerWidth: '4', markerHeight: '4', orient: 'auto-start-reverse' });
+  बाणम्.appendChild(नवतत्त्वम्('path', { d: 'M0,0 L6,3 L0,6 Z', fill: '#888' }));
+  देफ.appendChild(बाणम्);
+  svg.insertBefore(देफ, svg.firstChild);
+
+  // Jog counter to offset overlapping routes at the same column
+  let जोगसूची = 0;
+
+  for (const जालम् of जालानि) {
+    const लक्ष्यस्तर = जालम्.अस्तिघटि ? घटिस्तर : जालस्तर;
+    const अस्तिघटि = जालम्.अस्तिघटि;
+
+    for (const चालक of जालम्.चालकाः) {
+      const चस्थानम् = स्थानसूची[चालक.कोष्ठिका];
+      if (!चस्थानम्) continue;
+
+      for (const ग्राहक of जालम्.ग्राहकाः) {
+        const गस्थानम् = स्थानसूची[ग्राहक.कोष्ठिका];
+        if (!गस्थानम्) continue;
+
+        const x1 = जालकक्ष(चस्थानम्.क्ष) + कोष्ठिकाआकार * 0.75;
+        const y1 = yx(चस्थानम्.य) + कोष्ठिकाआकार * 0.4;
+        const x2 = जालकक्ष(गस्थानम्.क्ष) + कोष्ठिकाआकार * 0.15;
+        const y2 = yx(गस्थानम्.य) + कोष्ठिकाआकार * 0.4;
+
+        // Manhattan route with jog offset to reduce overlap
+        const जोग = (जोगसूची++ % 7) * 2 - 6;
+        const mx = (x1 + x2) / 2 + जोग;
+        const d = `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2},${y2}`;
+
+        const attrs = {
+          d, fill: 'none', stroke: जालम्.वर्णः,
+          'stroke-width': अस्तिघटि ? '1.2' : '0.8',
+          'data-type': 'net', 'data-name': जालम्.नाम, 'data-net-id': जालम्.सङ्ख्या,
+          class: 'clickable', 'marker-end': 'url(#arrowHead)'
+        };
+        if (अस्तिघटि) {
+          attrs['stroke-dasharray'] = '4,2';
+          attrs['stroke-opacity'] = '0.9';
+        }
+        const path = नवतत्त्वम्('path', attrs);
+        path._जालदत्तांश = { नाम: जालम्.नाम, सङ्ख्या: जालम्.सङ्ख्या, चालक: चालक.कोष्ठिका, चालकद्वार: चालक.द्वारम्, ग्राहक: ग्राहक.कोष्ठिका, ग्राहकद्वार: ग्राहक.द्वारम्, अस्तिघटि: जालम्.अस्तिघटि, वर्णः: जालम्.वर्णः };
+
+        // Per-net colored arrowhead via inline marker
+        const बाणId = `arrow-${जालम्.सङ्ख्या}-${जोगसूची}`;
+        const नवबाण = नवतत्त्वम्('marker', { id: बाणId, viewBox: '0 0 6 6', refX: '5', refY: '3', markerWidth: '4', markerHeight: '4', orient: 'auto-start-reverse' });
+        नवबाण.appendChild(नवतत्त्वम्('path', { d: 'M0,0 L6,3 L0,6 Z', fill: जालम्.वर्णः }));
+        देफ.appendChild(नवबाण);
+        path.setAttribute('marker-end', `url(#${बाणId})`);
+
+        लक्ष्यस्तर.appendChild(path);
+      }
+    }
+  }
+
+  // --- Labels layer ---
+  const नामपट्ट = स्तराः['स्तर-नामपट्ट'];
+  // Cell names
+  for (const सूची of [सारणीकोष्ठिकाः, विलम्बकाः, पादकोष्ठिकाः, ब्रामकोष्ठिकाः, डीएसपीकोष्ठिकाः]) {
+    for (const क of सूची) {
+      if (!क.स्थानम्) continue;
+      const rx = जालकक्ष(क.स्थानम्.क्ष), ry = yx(क.स्थानम्.य);
+      const t = नवतत्त्वम्('text', { x: rx + कोष्ठिकाआकार/2, y: ry - 3, fill: '#ccc', 'font-size': '6', 'text-anchor': 'middle', 'font-family': 'monospace' });
+      t.textContent = क.नाम;
+      नामपट्ट.appendChild(t);
+      // BEL location
+      const बल = नवतत्त्वम्('text', { x: rx + कोष्ठिकाआकार/2, y: ry + कोष्ठिकाआकार + 8, fill: '#777', 'font-size': '4.5', 'text-anchor': 'middle', 'font-family': 'monospace' });
+      बल.textContent = `X${क.स्थानम्.क्ष}/Y${क.स्थानम्.य}`;
+      नामपट्ट.appendChild(बल);
+    }
+  }
+  // Net name labels at midpoint of first wire segment
+  const दृष्टजालानि = new Set();
+  for (const जालम् of जालानि) {
+    if (दृष्टजालानि.has(जालम्.सङ्ख्या)) continue;
+    for (const चालक of जालम्.चालकाः) {
+      const चस्थानम् = स्थानसूची[चालक.कोष्ठिका];
+      if (!चस्थानम्) continue;
+      for (const ग्राहक of जालम्.ग्राहकाः) {
+        const गस्थानम् = स्थानसूची[ग्राहक.कोष्ठिका];
+        if (!गस्थानम्) continue;
+        const x1 = जालकक्ष(चस्थानम्.क्ष) + कोष्ठिकाआकार * 0.75;
+        const y1 = yx(चस्थानम्.य) + कोष्ठिकाआकार * 0.4;
+        const x2 = जालकक्ष(गस्थानम्.क्ष) + कोष्ठिकाआकार * 0.15;
+        const mx = (x1 + x2) / 2, my = y1 - 4;
+        const nt = नवतत्त्वम्('text', { x: mx, y: my, fill: जालम्.वर्णः, 'font-size': '4.5', 'text-anchor': 'middle', opacity: '0.8', 'font-family': 'monospace' });
+        nt.textContent = जालम्.नाम;
+        नामपट्ट.appendChild(nt);
+        दृष्टजालानि.add(जालम्.सङ्ख्या);
+        break;
+      }
+      if (दृष्टजालानि.has(जालम्.सङ्ख्या)) break;
+    }
+  }
+
+  return svg;
+}
+
+// ============================================================
+// स्तरफलकनिर्माणम् (Layer Panel Builder)
+// ============================================================
+function स्तरफलकनिर्माणम्() {
+  const फलक = document.createElement('div');
+  फलक.id = 'स्तरफलक';
+  फलक.innerHTML = `
+    <div class="panel-header">
+      <span>Layers</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="panel-body"></div>
+  `;
+
+  const शरीर = फलक.querySelector('.panel-body');
+  const शीर्ष = फलक.querySelector('.panel-header');
+  शीर्ष.addEventListener('click', () => फलक.classList.toggle('collapsed'));
+
+  for (const स्तर of स्तरविन्यासः) {
+    // Checkbox row
+    const पंक्ति = document.createElement('div');
+    पंक्ति.className = 'layer-row';
+    पंक्ति.innerHTML = `
+      <div class="layer-swatch" style="background:${स्तर.वर्णः}"></div>
+      <span class="layer-label">${स्तर.शीर्षकम्}</span>
+      <label>
+        <input type="checkbox" data-layer="${स्तर.नाम}" ${स्तर.दृश्यम् ? 'checked' : ''}>
+        <span class="chk"></span>
+      </label>
+    `;
+
+    const cb = पंक्ति.querySelector('input');
+    cb.addEventListener('change', (e) => {
+      const g = document.getElementById(स्तर.नाम);
+      if (g) g.style.display = e.target.checked ? 'inline' : 'none';
+    });
+    cb.addEventListener('click', (e) => {
+      if (e.shiftKey) {
+        // Solo mode
+        for (const अ of स्तरविन्यासः) {
+          const अg = document.getElementById(अ.नाम);
+          const अcb = document.querySelector(`input[data-layer="${अ.नाम}"]`);
+          if (अ.नाम === स्तर.नाम) {
+            if (अg) अg.style.display = 'inline';
+            if (अcb) अcb.checked = true;
+          } else {
+            if (अg) अg.style.display = 'none';
+            if (अcb) अcb.checked = false;
+          }
+        }
+        e.preventDefault();
+      }
+    });
+
+    शरीर.appendChild(पंक्ति);
+
+    // Opacity row
+    const अपापंक्ति = document.createElement('div');
+    अपापंक्ति.className = 'opacity-row';
+    अपापंक्ति.innerHTML = `
+      <div></div>
+      <input type="range" min="0" max="100" value="${स्तर.अपारदर्शिता * 100}" data-opacity-layer="${स्तर.नाम}">
+    `;
+    अपापंक्ति.querySelector('input').addEventListener('input', (e) => {
+      const g = document.getElementById(स्तर.नाम);
+      if (g) g.style.opacity = parseInt(e.target.value) / 100;
+    });
+    शरीर.appendChild(अपापंक्ति);
+  }
+
+  // Action buttons
+  const क्रियापंक्ति = document.createElement('div');
+  क्रियापंक्ति.className = 'panel-actions';
+  क्रियापंक्ति.innerHTML = `<button id="सर्वदृश्य">All</button><button id="सर्वअदृश्य">None</button>`;
+  शरीर.appendChild(क्रियापंक्ति);
+
+  document.getElementById('सर्वदृश्य')?.addEventListener?.('click', () => {}) // wired after append
+  document.getElementById('सर्वअदृश्य')?.addEventListener?.('click', () => {})
+
+  document.body.appendChild(फलक);
+
+  // Wire action buttons after DOM insertion
+  document.getElementById('सर्वदृश्य').addEventListener('click', () => {
+    for (const स्तर of स्तरविन्यासः) {
+      const g = document.getElementById(स्तर.नाम);
+      const cb = document.querySelector(`input[data-layer="${स्तर.नाम}"]`);
+      if (g) g.style.display = 'inline';
+      if (cb) cb.checked = true;
+    }
+  });
+  document.getElementById('सर्वअदृश्य').addEventListener('click', () => {
+    for (const स्तर of स्तरविन्यासः) {
+      const g = document.getElementById(स्तर.नाम);
+      const cb = document.querySelector(`input[data-layer="${स्तर.नाम}"]`);
+      if (g) g.style.display = 'none';
+      if (cb) cb.checked = false;
+    }
+  });
+}
+
+// ============================================================
+// Zoom / Pan
+// ============================================================
+function दृश्यनियन्त्रणम्(svg) {
+  let viewBox = svg.viewBox.baseVal;
+  svg._मूलदृश्य = { x: viewBox.x, y: viewBox.y, w: viewBox.width, h: viewBox.height };
+  let isPanning = false, startX, startY;
+  const scale = () => viewBox.width / svg.clientWidth;
+
+  svg.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY > 0 ? 1.15 : 0.87;
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const svgPt = pt.matrixTransform(svg.getScreenCTM().inverse());
+
+    const newW = viewBox.width * factor;
+    const newH = viewBox.height * factor;
+    viewBox.x = svgPt.x - (svgPt.x - viewBox.x) * factor;
+    viewBox.y = svgPt.y - (svgPt.y - viewBox.y) * factor;
+    viewBox.width = newW;
+    viewBox.height = newH;
+  }, { passive: false });
+
+  svg.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    // Only pan if clicking on background
+    if (e.target === svg || e.target.tagName === 'svg') {
+      isPanning = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      svg.style.cursor = 'grabbing';
+      svg.setPointerCapture(e.pointerId);
+    }
+  });
+  svg.addEventListener('pointermove', (e) => {
+    if (!isPanning) return;
+    const dx = (e.clientX - startX) * scale();
+    const dy = (e.clientY - startY) * scale();
+    viewBox.x -= dx;
+    viewBox.y -= dy;
+    startX = e.clientX;
+    startY = e.clientY;
+  });
+  svg.addEventListener('pointerup', () => {
+    isPanning = false;
+    svg.style.cursor = '';
+  });
+}
+
+// ============================================================
+// Click interaction — floating cards
+// ============================================================
+let सक्रियकार्ड = null;
+
+function कार्डबन्दः() {
+  if (सक्रियकार्ड) { सक्रियकार्ड.remove(); सक्रियकार्ड = null; }
+  document.querySelectorAll('path.net-highlight').forEach(p => p.classList.remove('net-highlight'));
+}
+
+function सत्यसारणीकार्डः(g, evt) {
+  कार्डबन्दः();
+  const नाम = g._नाम;
+  const आरम्भ = g._आरम्भमूल्यम् || '?';
+  const सारणी = g._सत्यसारणी;
+  if (!सारणी) return;
+
+  const निवेशसङ्ख्या = Math.log2(सारणी.length);
+  const कार्ड = document.createElement('div');
+  कार्ड.className = 'floating-card';
+  कार्ड.style.left = (evt.clientX + 10) + 'px';
+  कार्ड.style.top = (evt.clientY - 10) + 'px';
+
+  let html = `<span class="close-btn" onclick="this.parentElement.remove()">×</span>`;
+  html += `<h3>${नाम}</h3><p style="margin-bottom:6px;color:#888">INIT = ${आरम्भ}</p>`;
+  html += `<table><tr>`;
+  for (let i = निवेशसङ्ख्या - 1; i >= 0; i--) html += `<th>I${i}</th>`;
+  html += `<th>O</th></tr>`;
+
+  const maxRows = Math.min(सारणी.length, 32);
+  for (let i = 0; i < maxRows; i++) {
+    html += '<tr>';
+    for (let b = निवेशसङ्ख्या - 1; b >= 0; b--) {
+      html += `<td>${(i >> b) & 1}</td>`;
+    }
+    html += `<td style="color:${सारणी[i] ? '#2ECC71' : '#E74C3C'};font-weight:bold">${सारणी[i] ? 1 : 0}</td>`;
+    html += '</tr>';
+  }
+  if (सारणी.length > 32) html += `<tr><td colspan="${निवेशसङ्ख्या + 1}" style="color:#888">... ${सारणी.length - 32} more rows</td></tr>`;
+  html += '</table>';
+  कार्ड.innerHTML = html;
+  document.body.appendChild(कार्ड);
+  सक्रियकार्ड = कार्ड;
+}
+
+function जालउज्ज्वलनम्निवारणम्(svg) {
+  svg.querySelectorAll('path.net-highlight').forEach(p => p.classList.remove('net-highlight'));
+}
+
+function कार्डनिर्माणम्(e, html) {
+  कार्डबन्दः();
+  const कार्ड = document.createElement('div');
+  कार्ड.className = 'floating-card';
+  कार्ड.style.left = Math.min(e.clientX + 10, window.innerWidth - 320) + 'px';
+  कार्ड.style.top = Math.min(e.clientY - 10, window.innerHeight - 200) + 'px';
+  कार्ड.innerHTML = `<span class="close-btn" onclick="this.parentElement.remove()">×</span>` + html;
+  document.body.appendChild(कार्ड);
+  सक्रियकार्ड = कार्ड;
+}
+
+function प्राचलसारणी(प्राचलाः) {
+  const entries = Object.entries(प्राचलाः || {});
+  if (entries.length === 0) return '';
+  let h = '<table style="margin-top:6px"><tr><th>Parameter</th><th>Value</th></tr>';
+  for (const [k, v] of entries) {
+    const val = String(v).length > 20 ? String(v).slice(0,20) + '…' : v;
+    h += `<tr><td style="color:#cbd5e1">${k}</td><td style="color:#00d4ff;font-family:monospace">${val}</td></tr>`;
+  }
+  return h + '</table>';
+}
+
+function सम्बन्धसारणी(सम्बन्धाः, जालनामसूची) {
+  if (!सम्बन्धाः) return '';
+  const entries = Object.entries(सम्बन्धाः);
+  if (entries.length === 0) return '';
+  let h = '<table style="margin-top:6px"><tr><th>Port</th><th>Net</th></tr>';
+  for (const [port, bits] of entries) {
+    const netNames = bits.filter(b => typeof b === 'number').map(b => जालनामसूची[b] || `net_${b}`);
+    if (netNames.length === 0) continue;
+    h += `<tr><td style="color:#cbd5e1">${port}</td><td style="color:#00d4ff;font-family:monospace;font-size:10px">${netNames.join(', ')}</td></tr>`;
+  }
+  return h + '</table>';
+}
+
+function क्लिकनियन्त्रणम्(svg, जालनामसूची) {
+  svg.addEventListener('click', (e) => {
+    जालउज्ज्वलनम्निवारणम्(svg);
+    const target = e.target.closest('.clickable');
+    if (!target) { कार्डबन्दः(); return; }
+
+    const type = target.getAttribute('data-type');
+
+    if (type === 'lut' && target._सत्यसारणी) {
+      सत्यसारणीकार्डः(target, e);
+
+    } else if (type === 'net') {
+      const netId = target.getAttribute('data-net-id');
+      const d = target._जालदत्तांश;
+      let html = `<h3 style="color:${d?.वर्णः || '#00d4ff'}">Net: ${d?.नाम || target.getAttribute('data-name')}</h3>`;
+      html += `<p style="color:#888;font-size:11px">ID: ${netId}${d?.अस्तिघटि ? ' <span style="color:#FF5252">● Clock</span>' : ''}</p>`;
+      if (d) {
+        html += `<table style="margin-top:6px"><tr><th>Role</th><th>Cell</th><th>Port</th></tr>`;
+        html += `<tr><td style="color:#2ECC71">Driver</td><td style="font-family:monospace;font-size:10px">${d.चालक}</td><td>${d.चालकद्वार}</td></tr>`;
+        html += `<tr><td style="color:#E74C3C">Sink</td><td style="font-family:monospace;font-size:10px">${d.ग्राहक}</td><td>${d.ग्राहकद्वार}</td></tr>`;
+        html += '</table>';
+      }
+      कार्डनिर्माणम्(e, html);
+      svg.querySelectorAll(`[data-net-id="${netId}"]`).forEach(p => p.classList.add('net-highlight'));
+
+    } else if (type === 'switch' && target._स्विचजालानि) {
+      const sx = target.getAttribute('data-x');
+      const sy = target.getAttribute('data-y');
+      const nets = target._स्विचजालानि;
+      let html = `<h3>Switch X${sx}/Y${sy}</h3>`;
+      if (nets.length === 0) {
+        html += `<p style="color:#888">No nets routed</p>`;
+      } else {
+        html += `<p style="color:#888">${nets.length} net(s) routed:</p><ul style="margin:4px 0;padding-left:14px;list-style:none">`;
+        for (const n of nets) html += `<li style="font-size:11px;color:#00d4ff;font-family:monospace;margin:2px 0">● ${n}</li>`;
+        html += '</ul>';
+      }
+      कार्डनिर्माणम्(e, html);
+
+    } else if (type === 'ff') {
+      let html = `<h3>${target._नाम || target.getAttribute('data-name')}</h3>`;
+      html += `<p style="color:#2ECC71;font-size:11px">${target._प्रकार || 'FF'}</p>`;
+      if (target._स्थानम्) html += `<p style="color:#666;font-size:10px">BEL: X${target._स्थानम्.क्ष}/Y${target._स्थानम्.य}/${target._स्थानम्.बेल}</p>`;
+      html += प्राचलसारणी(target._प्राचलाः);
+      html += सम्बन्धसारणी(target._सम्बन्धाः, जालनामसूची);
+      कार्डनिर्माणम्(e, html);
+
+    } else if (type === 'bram') {
+      let html = `<h3>${target._नाम || target.getAttribute('data-name')}</h3>`;
+      html += `<p style="color:#9B59B6;font-size:11px">${target._प्रकार || 'BRAM'}</p>`;
+      if (target._स्थानम्) html += `<p style="color:#666;font-size:10px">BEL: X${target._स्थानम्.क्ष}/Y${target._स्थानम्.य}/${target._स्थानम्.बेल}</p>`;
+      html += प्राचलसारणी(target._प्राचलाः);
+      कार्डनिर्माणम्(e, html);
+
+    } else if (type === 'dsp') {
+      let html = `<h3>${target._नाम || target.getAttribute('data-name')}</h3>`;
+      html += `<p style="color:#1ABC9C;font-size:11px">${target._प्रकार || 'DSP'}</p>`;
+      if (target._स्थानम्) html += `<p style="color:#666;font-size:10px">BEL: X${target._स्थानम्.क्ष}/Y${target._स्थानम्.य}/${target._स्थानम्.बेल}</p>`;
+      html += प्राचलसारणी(target._प्राचलाः);
+      कार्डनिर्माणम्(e, html);
+
+    } else if (type === 'iob') {
+      let html = `<h3>${target._नाम || target.getAttribute('data-name')}</h3>`;
+      const dirLabel = target._दिशा === 'input' ? '→ Input' : target._दिशा === 'output' ? '← Output' : '↔ Bidirectional';
+      html += `<p style="color:#E67E22;font-size:11px">${target._प्रकार || 'IOB'} — ${dirLabel}</p>`;
+      if (target._स्थानम्) html += `<p style="color:#666;font-size:10px">BEL: X${target._स्थानम्.क्ष}/Y${target._स्थानम्.य}/${target._स्थानम्.बेल}</p>`;
+      कार्डनिर्माणम्(e, html);
+
+    } else {
+      कार्डबन्दः();
+    }
+  });
+}
+
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') कार्डबन्दः(); });
+
+// ============================================================
+// त्रुटिप्रदर्शनम् (Error display)
+// ============================================================
+function त्रुटिप्रदर्शनम्(सन्देश) {
+  const पट्ट = document.getElementById('त्रुटिपट्ट');
+  पट्ट.textContent = सन्देश;
+  पट्ट.style.display = 'block';
+  setTimeout(() => { पट्ट.style.display = 'none'; }, 6000);
+}
+
+// ============================================================
+// Main: file loading
+// ============================================================
+function फलकभारणम्(पाठ) {
+  try {
+    const फलम् = जेसनविश्लेषणम्(पाठ);
+    const svg = तन्त्रचित्रणम्(फलम्);
+
+    const तन्त्रपट = document.getElementById('तन्त्रपट');
+    तन्त्रपट.innerHTML = '';
+    तन्त्रपट.appendChild(svg);
+    तन्त्रपट.style.display = 'block';
+
+    document.getElementById('छोडनक्षेत्र').classList.add('hidden');
+    document.getElementById('नवीनफलकबटन').style.display = 'inline-block';
+
+    दृश्यनियन्त्रणम्(svg);
+    क्लिकनियन्त्रणम्(svg, फलम्.जालनामसूची);
+    द्विक्लिकनियन्त्रणम्(svg);
+    स्तरफलकनिर्माणम्();
+    फलकखींचनम्();
+    उपकरणपट्टस्थापनम्(svg, फलम्);
+    सूचनापट्टप्रदर्शनम्(फलम्);
+    document.getElementById('कुञ्जीसङ्केत').style.display = 'block';
+  } catch (e) {
+    त्रुटिप्रदर्शनम्(e.message);
+    console.error(e);
+  }
+}
+
+// File drop
+const छोडनबक्स = document.getElementById('छोडनबक्स');
+छोडनबक्स.addEventListener('dragover', (e) => { e.preventDefault(); छोडनबक्स.classList.add('dragover'); });
+छोडनबक्स.addEventListener('dragleave', () => छोडनबक्स.classList.remove('dragover'));
+छोडनबक्स.addEventListener('drop', (e) => {
+  e.preventDefault();
+  छोडनबक्स.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) file.text().then(फलकभारणम्);
+});
+
+// File picker
+document.getElementById('फलकनिवेश').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (file) file.text().then(फलकभारणम्);
+});
+
+// "Load Another" button in nav
+document.getElementById('नवीनफलकबटन').addEventListener('click', () => {
+  document.getElementById('तन्त्रपट').style.display = 'none';
+  document.getElementById('तन्त्रपट').innerHTML = '';
+  document.getElementById('छोडनक्षेत्र').classList.remove('hidden');
+  document.getElementById('नवीनफलकबटन').style.display = 'none';
+  कार्डबन्दः();
+  const oldPanel = document.getElementById('स्तरफलक');
+  if (oldPanel) oldPanel.remove();
+  document.getElementById('उपकरणपट्ट').style.display = 'none';
+  document.getElementById('सूचनापट्ट').style.display = 'none';
+  document.getElementById('कुञ्जीसङ्केत').style.display = 'none';
+});
+
+// Embedded example design (ECP5 post-PnR)
+const उदाहरणदत्तांश = {"creator":"nextpnr-ecp5 -- Next Generation Place and Route (Version test)","modules":{"top":{"attributes":{},"ports":{"clk":{"direction":"input","bits":[2]},"rst":{"direction":"input","bits":[3]},"data_in":{"direction":"input","bits":[4,5,6,7]},"data_out":{"direction":"output","bits":[8,9,10,11]},"led":{"direction":"output","bits":[12]}},"cells":{"clk_ibuf":{"hide_name":0,"type":"TRELLIS_IO","parameters":{"DIR":"INPUT"},"attributes":{"NEXTPNR_BEL":"X0/Y6/PIOA","src":"top.v:1"},"port_directions":{"B":"inout","I":"input","T":"input","O":"output"},"connections":{"B":[],"I":[],"T":[],"O":[2]}},"rst_ibuf":{"hide_name":0,"type":"TRELLIS_IO","parameters":{"DIR":"INPUT"},"attributes":{"NEXTPNR_BEL":"X0/Y5/PIOA","src":"top.v:2"},"port_directions":{"B":"inout","I":"input","T":"input","O":"output"},"connections":{"B":[],"I":[],"T":[],"O":[3]}},"din0_ibuf":{"hide_name":0,"type":"TRELLIS_IO","parameters":{"DIR":"INPUT"},"attributes":{"NEXTPNR_BEL":"X0/Y3/PIOA"},"port_directions":{"B":"inout","I":"input","T":"input","O":"output"},"connections":{"B":[],"I":[],"T":[],"O":[4]}},"din1_ibuf":{"hide_name":0,"type":"TRELLIS_IO","parameters":{"DIR":"INPUT"},"attributes":{"NEXTPNR_BEL":"X0/Y2/PIOA"},"port_directions":{"B":"inout","I":"input","T":"input","O":"output"},"connections":{"B":[],"I":[],"T":[],"O":[5]}},"din2_ibuf":{"hide_name":0,"type":"TRELLIS_IO","parameters":{"DIR":"INPUT"},"attributes":{"NEXTPNR_BEL":"X0/Y1/PIOA"},"port_directions":{"B":"inout","I":"input","T":"input","O":"output"},"connections":{"B":[],"I":[],"T":[],"O":[6]}},"din3_ibuf":{"hide_name":0,"type":"TRELLIS_IO","parameters":{"DIR":"INPUT"},"attributes":{"NEXTPNR_BEL":"X0/Y0/PIOA"},"port_directions":{"B":"inout","I":"input","T":"input","O":"output"},"connections":{"B":[],"I":[],"T":[],"O":[7]}},"dout0_obuf":{"hide_name":0,"type":"TRELLIS_IO","parameters":{"DIR":"OUTPUT"},"attributes":{"NEXTPNR_BEL":"X8/Y0/PIOA"},"port_directions":{"B":"inout","I":"input","T":"input","O":"output"},"connections":{"B":[],"I":[8],"T":[],"O":[]}},"dout1_obuf":{"hide_name":0,"type":"TRELLIS_IO","parameters":{"DIR":"OUTPUT"},"attributes":{"NEXTPNR_BEL":"X8/Y1/PIOA"},"port_directions":{"B":"inout","I":"input","T":"input","O":"output"},"connections":{"B":[],"I":[9],"T":[],"O":[]}},"dout2_obuf":{"hide_name":0,"type":"TRELLIS_IO","parameters":{"DIR":"OUTPUT"},"attributes":{"NEXTPNR_BEL":"X8/Y2/PIOA"},"port_directions":{"B":"inout","I":"input","T":"input","O":"output"},"connections":{"B":[],"I":[10],"T":[],"O":[]}},"dout3_obuf":{"hide_name":0,"type":"TRELLIS_IO","parameters":{"DIR":"OUTPUT"},"attributes":{"NEXTPNR_BEL":"X8/Y3/PIOA"},"port_directions":{"B":"inout","I":"input","T":"input","O":"output"},"connections":{"B":[],"I":[11],"T":[],"O":[]}},"led_obuf":{"hide_name":0,"type":"TRELLIS_IO","parameters":{"DIR":"OUTPUT"},"attributes":{"NEXTPNR_BEL":"X8/Y6/PIOA"},"port_directions":{"B":"inout","I":"input","T":"input","O":"output"},"connections":{"B":[],"I":[12],"T":[],"O":[]}},"lut_xor01":{"hide_name":0,"type":"LUT4","parameters":{"INIT":"0110100110010110"},"attributes":{"NEXTPNR_BEL":"X3/Y2/SLICEA_LUT0","src":"top.v:10"},"port_directions":{"A":"input","B":"input","C":"input","D":"input","Z":"output"},"connections":{"A":[4],"B":[5],"C":[6],"D":[7],"Z":[20]}},"lut_and01":{"hide_name":0,"type":"LUT4","parameters":{"INIT":"1000000000000000"},"attributes":{"NEXTPNR_BEL":"X3/Y4/SLICEA_LUT0","src":"top.v:12"},"port_directions":{"A":"input","B":"input","C":"input","D":"input","Z":"output"},"connections":{"A":[4],"B":[5],"C":[6],"D":[7],"Z":[21]}},"lut_or01":{"hide_name":0,"type":"LUT4","parameters":{"INIT":"1111111111111110"},"attributes":{"NEXTPNR_BEL":"X5/Y2/SLICEA_LUT0","src":"top.v:14"},"port_directions":{"A":"input","B":"input","C":"input","D":"input","Z":"output"},"connections":{"A":[4],"B":[5],"C":[6],"D":[7],"Z":[22]}},"lut_mux":{"hide_name":0,"type":"LUT4","parameters":{"INIT":"1100101011001010"},"attributes":{"NEXTPNR_BEL":"X5/Y4/SLICEA_LUT0","src":"top.v:16"},"port_directions":{"A":"input","B":"input","C":"input","D":"input","Z":"output"},"connections":{"A":[20],"B":[21],"C":[22],"D":[3],"Z":[12]}},"ff_out0":{"hide_name":0,"type":"TRELLIS_FF","parameters":{"GSR":"DISABLED","REGSET":"RESET","SRMODE":"ASYNC"},"attributes":{"NEXTPNR_BEL":"X3/Y2/SLICEA_FF0","src":"top.v:20"},"port_directions":{"CLK":"input","LSR":"input","DI":"input","Q":"output"},"connections":{"CLK":[2],"LSR":[3],"DI":[20],"Q":[8]}},"ff_out1":{"hide_name":0,"type":"TRELLIS_FF","parameters":{"GSR":"DISABLED","REGSET":"RESET","SRMODE":"ASYNC"},"attributes":{"NEXTPNR_BEL":"X3/Y4/SLICEA_FF0","src":"top.v:21"},"port_directions":{"CLK":"input","LSR":"input","DI":"input","Q":"output"},"connections":{"CLK":[2],"LSR":[3],"DI":[21],"Q":[9]}},"ff_out2":{"hide_name":0,"type":"TRELLIS_FF","parameters":{"GSR":"DISABLED","REGSET":"RESET","SRMODE":"ASYNC"},"attributes":{"NEXTPNR_BEL":"X5/Y2/SLICEA_FF0","src":"top.v:22"},"port_directions":{"CLK":"input","LSR":"input","DI":"input","Q":"output"},"connections":{"CLK":[2],"LSR":[3],"DI":[22],"Q":[10]}},"ff_out3":{"hide_name":0,"type":"TRELLIS_FF","parameters":{"GSR":"DISABLED","REGSET":"RESET","SRMODE":"ASYNC"},"attributes":{"NEXTPNR_BEL":"X5/Y4/SLICEA_FF0","src":"top.v:23"},"port_directions":{"CLK":"input","LSR":"input","DI":"input","Q":"output"},"connections":{"CLK":[2],"LSR":[3],"DI":[12],"Q":[11]}},"bram0":{"hide_name":0,"type":"DP16KD","parameters":{"DATA_WIDTH_A":"18","DATA_WIDTH_B":"18"},"attributes":{"NEXTPNR_BEL":"X2/Y5/BRAM0"},"port_directions":{"CLKA":"input","CLKB":"input","DOA0":"output","DOB0":"output"},"connections":{"CLKA":[2],"CLKB":[2],"DOA0":[30],"DOB0":[31]}},"mult0":{"hide_name":0,"type":"MULT18X18D","parameters":{},"attributes":{"NEXTPNR_BEL":"X6/Y5/DSP0"},"port_directions":{"CLK0":"input","P0":"output"},"connections":{"CLK0":[2],"P0":[32]}}},"netnames":{"clk":{"hide_name":0,"bits":[2],"attributes":{}},"rst":{"hide_name":0,"bits":[3],"attributes":{}},"data_in[0]":{"hide_name":0,"bits":[4],"attributes":{}},"data_in[1]":{"hide_name":0,"bits":[5],"attributes":{}},"data_in[2]":{"hide_name":0,"bits":[6],"attributes":{}},"data_in[3]":{"hide_name":0,"bits":[7],"attributes":{}},"data_out[0]":{"hide_name":0,"bits":[8],"attributes":{}},"data_out[1]":{"hide_name":0,"bits":[9],"attributes":{}},"data_out[2]":{"hide_name":0,"bits":[10],"attributes":{}},"data_out[3]":{"hide_name":0,"bits":[11],"attributes":{}},"led_net":{"hide_name":0,"bits":[12],"attributes":{}},"xor_out":{"hide_name":0,"bits":[20],"attributes":{}},"and_out":{"hide_name":0,"bits":[21],"attributes":{}},"or_out":{"hide_name":0,"bits":[22],"attributes":{}},"bram_doa0":{"hide_name":0,"bits":[30],"attributes":{}},"bram_dob0":{"hide_name":0,"bits":[31],"attributes":{}},"mult_p0":{"hide_name":0,"bits":[32],"attributes":{}}}}}};
+
+// Example button
+document.getElementById('उदाहरणबटन').addEventListener('click', () => {
+  फलकभारणम्(JSON.stringify(उदाहरणदत्तांश));
+});
+
+// ============================================================
+// द्विक्लिकनियन्त्रणम् — Double-click zoom to tile
+// ============================================================
+function द्विक्लिकनियन्त्रणम्(svg) {
+  svg.addEventListener('dblclick', (e) => {
+    const target = e.target.closest('.clickable');
+    if (!target) return;
+    const vb = svg.viewBox.baseVal;
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const svgPt = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const tileW = कोष्ठिकाआकार * 3;
+    vb.x = svgPt.x - tileW / 2;
+    vb.y = svgPt.y - tileW / 2;
+    vb.width = tileW;
+    vb.height = tileW * (svg.clientHeight / svg.clientWidth);
+  });
+}
+
+// ============================================================
+// फलकखींचनम् — Draggable layer panel
+// ============================================================
+function फलकखींचनम्() {
+  const फलक = document.getElementById('स्तरफलक');
+  if (!फलक) return;
+  const शीर्ष = फलक.querySelector('.panel-header');
+  let खींच = false, आरम्भX, आरम्भY, फलकX, फलकY;
+
+  शीर्ष.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.chevron')) return;
+    खींच = true;
+    आरम्भX = e.clientX; आरम्भY = e.clientY;
+    const rect = फलक.getBoundingClientRect();
+    फलकX = rect.left; फलकY = rect.top;
+    शीर्ष.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  शीर्ष.addEventListener('pointermove', (e) => {
+    if (!खींच) return;
+    फलक.style.left = (फलकX + e.clientX - आरम्भX) + 'px';
+    फलक.style.top = (फलकY + e.clientY - आरम्भY) + 'px';
+  });
+  शीर्ष.addEventListener('pointerup', () => { खींच = false; });
+}
+
+// ============================================================
+// उपकरणपट्टस्थापनम् — Toolbar: Fit, SVG export, PNG export
+// ============================================================
+function उपकरणपट्टस्थापनम्(svg, फलम्) {
+  const toolbar = document.getElementById('उपकरणपट्ट');
+  toolbar.style.display = 'flex';
+
+  // Zoom to fit
+  const fitBtn = document.getElementById('दृश्यसमायोजन');
+  fitBtn.onclick = () => दृश्यसमायोजनम्(svg);
+
+  // Export SVG
+  document.getElementById('निर्यातSVG').onclick = () => {
+    const clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const blob = new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'fpga_fabric.svg';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  // Export PNG
+  document.getElementById('निर्यातPNG').onclick = () => {
+    const clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const svgData = new XMLSerializer().serializeToString(clone);
+    const canvas = document.createElement('canvas');
+    const vb = svg.viewBox.baseVal;
+    const scale = 2;
+    canvas.width = vb.width * scale;
+    canvas.height = vb.height * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#060b1a';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const img = new Image();
+    img.onload = () => {
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'fpga_fabric.png';
+      a.click();
+    };
+    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+  };
+}
+
+function दृश्यसमायोजनम्(svg) {
+  const vb = svg.viewBox.baseVal;
+  const o = svg._मूलदृश्य;
+  vb.x = o.x; vb.y = o.y; vb.width = o.w; vb.height = o.h;
+}
+
+// ============================================================
+// सूचनापट्टप्रदर्शनम् — Info bar with cell counts
+// ============================================================
+function सूचनापट्टप्रदर्शनम्(फलम्) {
+  const bar = document.getElementById('सूचनापट्ट');
+  const luts = फलम्.सारणीकोष्ठिकाः.length;
+  const ffs = फलम्.विलम्बकाः.length;
+  const iobs = फलम्.पादकोष्ठिकाः.length;
+  const brams = फलम्.ब्रामकोष्ठिकाः.length;
+  const dsps = फलम्.डीएसपीकोष्ठिकाः.length;
+  const nets = फलम्.जालानि.length;
+  const grid = `${फलम्.जालसीमा.अधिकतमक्ष + 1}x${फलम्.जालसीमा.अधिकतमय + 1}`;
+  bar.innerHTML = `Grid <span>${grid}</span> · LUTs <span>${luts}</span> · FFs <span>${ffs}</span> · IOBs <span>${iobs}</span> · BRAMs <span>${brams}</span> · DSPs <span>${dsps}</span> · Nets <span>${nets}</span>`;
+  bar.style.display = 'block';
+}
+
+// ============================================================
+// Keyboard shortcuts: 1-0 toggle layers, F = fit, Esc = close
+// ============================================================
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  const svg = document.querySelector('#तन्त्रपट svg');
+  if (!svg) return;
+
+  // F = zoom to fit
+  if (e.key === 'f' || e.key === 'F') {
+    दृश्यसमायोजनम्(svg);
+    return;
+  }
+
+  // 1-9, 0 = toggle layers by position
+  const layerKeys = ['1','2','3','4','5','6','7','8','9','0'];
+  const idx = layerKeys.indexOf(e.key);
+  if (idx >= 0 && idx < स्तरविन्यासः.length) {
+    const स्तर = स्तरविन्यासः[idx];
+    const cb = document.querySelector(`input[data-layer="${स्तर.नाम}"]`);
+    if (cb) {
+      cb.checked = !cb.checked;
+      cb.dispatchEvent(new Event('change'));
+    }
+  }
+});
+</script>
+</body>
+</html>
