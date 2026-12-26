@@ -1,8 +1,8 @@
 # FPGA .json → Fabric Layout Viewer — Architecture Document
 
-**Date:** 2026-12-24  
-**Status:** Draft (Updated: layer-based fabric visualization, Innovus-style)  
-**Module:** fpga/bit_to_html_gui
+**Date:** 2026-12-24 (updated 2026-12-26)  
+**Status:** Partially superseded — the ECP5 viewer was rebuilt as a standalone app in `ecp5/` (see `ecp5_viewer_architecture.md`). This document retains the original multi-board plan and shared-engine design, which may be revisited when adding other FPGA families.  
+**Module:** fpga
 
 ---
 
@@ -20,6 +20,29 @@
 10. > "Start Phase 2"
 11. > "Start Phase 3"
 12. > "Start Phase 4"
+13. > "create fpga_website in repo and push and commit"
+14. > "create index.html in root to deploy from github.com"
+15. > "make its template same as pivotvlsi.in"
+16. > "create a home_page folder along with home_page.js and home_page.css like pivotvlsi.in"
+17. > "why everything is in index.html itself? create seperate html for seperate fpga boards"
+18. > "ECP5 only for now. Start with one ECP5 page, add more boards later"
+19. > "is there only 4 ff in ecp5 fpga?" (wants realistic example)
+20. > "Yes, larger example"
+21. > "I want this visualisable. thats why we are doing this"
+22. > "no, we need exact ecp5 gui, if we load json, those connections must be visualised"
+23. > "first, create a arch doc. what I want is full ECP5 in screen. if we load json we should know which loaded and how loaded"
+24. > "now proceed" (implement chip-first rendering)
+25. > "update the home page as same as pivotvlsi.in"
+26. > "for hero image, create a gif for fpga like embedded.pivotvlsi.in"
+27. > "some other gifs similar to fpga?" → suggested ASIC Flow, RTL Synthesis, Timing Analysis, PCB Layout
+28. > "FPGA LUT" — create LUT4 animated visualization
+29. > "can u check the ECP5 gui currently?"
+30. > "in PLC2 logic tiles, not showing the mux. show mux in top layer and all the muxes as well. it can overlap with bottom layer as well"
+31. > "zoom into one PLC2 tile and check if all muxes are clear. also make wires in seperate layer. also wires layer selectable. connections also same as ECP5, dont simplify for visualisation"
+32. > "understand this environment first"
+33. > "Fix the docs — Correct the stale status, file layout and tests sections in both architecture docs"
+34. > "within PLC, create CIB and SW instead of mux and make it clear visualisation. update the docs as well"
+35. > "its loading slow. can u arrange an arch so that it loads faster?"
 
 ---
 
@@ -36,7 +59,8 @@ Each type of fabric element is rendered as a **separate layer** (SVG `<g>` group
 | **LUT** | `<g id="स्तर-सारणी">` | LUT symbols with INIT labels | ON | Blue |
 | **FF** | `<g id="स्तर-विलम्बक">` | Flip-flop symbols | ON | Green |
 | **IOB** | `<g id="स्तर-पाद">` | I/O pad triangles at perimeter | ON | Orange |
-| **Switch Matrix** | `<g id="स्तर-स्विच">` | Crossbar symbols at tile intersections | ON | Gray |
+| **Switch / SW** | `<g id="स्तर-स्विच">` | Crossbar symbols at tile intersections + intra-PLC2 SW blocks (F5/F6/F7/F8 switches) | ON | Cyan |
+| **CIB** | `<g id="स्तर-सीआईबी">` | Common Interconnect Blocks inside PLC2 (DI mux, routes LUT↔FF, connects to global routing) | ON | Amber |
 | **Nets** | `<g id="स्तर-जाल">` | Signal wires through fabric | ON | Multi-color |
 | **Clock Nets** | `<g id="स्तर-घटिजाल">` | Clock net wires (separated from data nets) | ON | Red |
 | **Labels** | `<g id="स्तर-नामपट्ट">` | Cell names, pin names, net names | OFF | White |
@@ -404,9 +428,9 @@ The decoded `truthTable` is stored as a flat `boolean[]` of length `2^N` where i
 | Rendering | SVG (inline in HTML) | Scalable, clickable elements, CSS-styleable, no library needed |
 | Parsing | Native `JSON.parse()` | Zero dependencies |
 | Interaction | SVG mouse events + `viewBox` transforms | Built-in zoom/pan without a library |
-| Styling | Embedded CSS | Single-file deployment |
+| Styling | External CSS (`viewer.css`) | Shared across board pages |
 
-**Single HTML file.** The entire application — parser, renderer, styles — lives in one `index.html`. No build step, no dependencies. Open it in any browser.
+**Multi-file, per-board architecture.** The viewer engine (JS + CSS) is shared across boards. Each FPGA board gets its own HTML page with board-specific example data. A board selector page serves as the entry point. No build step, no dependencies.
 
 ---
 
@@ -445,23 +469,45 @@ The decoded `truthTable` is stored as a flat `boolean[]` of length `2^N` where i
 
 ```
 fpga/
+├── index.html                                  ← root landing page (pivotvlsi.in-styled)
+├── home_page/
+│   ├── home_page.css                           ← landing page styles (glass-nav, hero, tool cards)
+│   ├── home_page.js                            ← landing page JS (IntersectionObserver, smooth scroll)
+│   ├── fpga_animation.html                     ← hero iframe: animated FPGA fabric
+│   └── lut_animation.html                      ← standalone LUT4 animation (not linked yet)
+├── ecp5/                                       ← ⚡ ECP5 viewer (rebuilt as standalone, see ecp5_viewer_architecture.md)
+│   ├── ecp5.html                               ← viewer page (header, toolbar, sidebar, canvas)
+│   ├── ecp5.css                                ← viewer styles (LOD rules, layer panel, toolbar)
+│   ├── ecp5.js                                 ← viewer JS engine (~1055 lines)
+│   └── ecp5_chipdb.js                          ← chip database (4 variants, tile type/color lookups)
+├── fpga_website/
+│   └── index.html                              ← board selector page (links to ecp5/ecp5.html)
 ├── docs/
 │   └── bit_to_html_gui/
-│       └── bit_to_html_gui_architecture.md   ← this document
-├── src/
-│   └── bit_to_html/
-│       └── index.html                         ← single-file app (all JS/CSS inline)
+│       ├── bit_to_html_gui_architecture.md     ← this document (original multi-board plan)
+│       └── ecp5_viewer_architecture.md         ← ECP5 chip-first viewer architecture
 ├── tests/
 │   └── bit_to_html/
-│       ├── जेसनविश्लेषक.test.js                ← JSON parser & INIT decoder tests
-│       ├── स्विचनिर्माता.test.js                ← switch route inference tests
-│       ├── तन्त्रचित्रक.test.js                 ← SVG rendering tests
 │       └── test_data/
-│           └── sample_pnr.json                ← sample nextpnr --write JSON
-└── AGENTS.md
+│           └── sample_pnr.json                 ← 39-cell nextpnr-ecp5 example
+├── .claude/
+│   └── launch.json                             ← dev server config
+├── AGENTS.md
+└── CNAME
 ```
 
-Note: Since the app is a single `index.html`, all code (parser, renderers, interaction) is inline. The Devanagari naming convention applies to all JavaScript functions, classes, and variables within that file.
+> **Note:** The shared `viewer.js`/`viewer.css` files described in §9.1 were never created. The ECP5 viewer was instead built as a self-contained app in `ecp5/`. The planned test files (`जेसनविश्लेषक.test.js`, `स्विचनिर्माता.test.js`, `तन्त्रचित्रक.test.js`) do not exist yet — no test runner has been set up.
+
+### 9.1 Multi-Board Architecture (planned, not yet implemented)
+
+The original plan was to split the viewer into a **shared engine** and **per-board pages**. In practice, the ECP5 viewer was built as a standalone app in `ecp5/` with its own `ecp5.js`, `ecp5.css`, and `ecp5_chipdb.js`. When adding a second FPGA family, the shared parts can be extracted from `ecp5.js` into a common `viewer.js`.
+
+**To add a new board** (e.g., iCE40):
+1. Extract shared rendering/zoom/layer code from `ecp5.js` into `fpga_website/viewer.js`
+2. Create `ice40/` with board-specific chipdb and page
+3. Add a board card in `fpga_website/index.html` linking to it
+
+The Devanagari naming convention applies to all JavaScript functions, classes, and variables. English is used for all user-facing UI text.
 
 ---
 
@@ -502,7 +548,7 @@ Note: Since the app is a single `index.html`, all code (parser, renderers, inter
 | **Innovus-style layer panel** | Each element type (LUT, FF, IOB, switches, nets, clocks, labels, grid, BRAM, DSP) is a separate toggleable SVG `<g>` layer with checkbox + opacity slider, like Innovus layer visibility. Users can isolate what they care about |
 | **Layers via CSS `display`/`opacity`** | Toggling a layer is a single CSS property change on a `<g>` — no re-render, instant, works on thousands of elements |
 | **Clock nets as a separate layer** | Clock trees are visually distinct from data nets; having them on their own layer lets the user hide data-net clutter and see only the clock distribution, or vice versa |
-| **Single HTML file** | Zero-dependency deployment; double-click to open. All JS/CSS inline |
+| **Multi-file per-board** | Originally planned as shared `viewer.js`/`viewer.css` with per-board HTML pages. In practice the ECP5 viewer was built standalone in `ecp5/`; shared code can be extracted when a second board is added |
 | **SVG, not Canvas** | Each LUT/switch/wire is a DOM element → clickable, hoverable, styleable without hit-testing code |
 | **Floating cards, not side panels** | Information appears at the clicked element's position, keeping the fabric layout as the only view |
 | **Infer switch routes from net connectivity** | `nextpnr` JSON has placement and nets but not explicit switch states; Manhattan inference is a reasonable visual approximation |

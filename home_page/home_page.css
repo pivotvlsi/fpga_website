@@ -1,7 +1,7 @@
 :root {
     --bg-dark: #060b1a;
     --accent-blue: #00d4ff;
-    --nav-height: 80px;
+    --nav-height: 50px;
 }
 
 body {
@@ -14,43 +14,37 @@ body {
 }
 
 /* --- Navigation Header --- */
-.glass-nav {
+#शीर्षपट्टिका {
     position: fixed;
     top: 0;
+    left: 0;
     width: 100%;
-    height: var(--nav-height);
+    height: 50px;
     z-index: 1000;
     background: rgba(6, 11, 26, 0.9);
     backdrop-filter: blur(15px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     display: flex;
-    align-items: center;
-}
-
-nav {
-    width: 90%;
-    margin: 0 auto;
-    display: flex;
     justify-content: space-between;
     align-items: center;
+    overflow: visible;
+    padding: 5px 20px;
+    box-sizing: border-box;
 }
 
-.nav-logo {
-    font-size: 1.4rem;
-    font-weight: 800;
-    color: #fff;
-    text-decoration: none;
-    letter-spacing: 2px;
+#चिह्नम् {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: contain;
+    transition: all 0.3s ease;
+}
+#चिह्नम्:hover {
+    transform: scale(3);
+    transform-origin: top left;
 }
 
-.nav-logo span {
-    color: var(--accent-blue);
-    font-weight: 400;
-    font-size: 0.85rem;
-    margin-left: 8px;
-}
-
-.nav-links {
+#मार्गसञ्चारकडी {
     display: flex;
     list-style: none;
     gap: 30px;
@@ -58,109 +52,281 @@ nav {
     padding: 0;
 }
 
-.nav-links a {
+#मार्गसञ्चारकडी a {
     color: #cbd5e1;
     text-decoration: none;
     font-weight: 500;
     transition: 0.3s;
 }
 
-.nav-links a:hover {
+#मार्गसञ्चारकडी a:hover {
+    color: yellow;
+    transform: translateY(-2px) scale(1.05);
+    display: inline-block;
+}
+
+/* --- Announcement Ticker --- */
+.workshop-ticker-wrap {
+    position: fixed;
+    top: 50px;
+    left: 0;
+    width: 100%;
+    height: 42px;
+    z-index: 999;
+    background: linear-gradient(90deg, #09132b, #0c2044, #09132b);
+    border-bottom: 1px solid rgba(0, 212, 255, 0.3);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    box-sizing: border-box;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    gap: 15px;
+    overflow: hidden;
+}
+
+.ticker-badge {
+    background: rgba(0, 212, 255, 0.15);
+    border: 1px solid var(--accent-blue);
     color: var(--accent-blue);
-}
-
-/* --- Hero Section --- */
-.hero {
-    padding-top: calc(var(--nav-height) + 60px);
-    padding-bottom: 60px;
-    text-align: center;
-    opacity: 0;
-    transform: translateY(40px);
-}
-
-.hero.visible {
-    animation: slideUpFade 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.hero h1 {
-    font-size: 2.8rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    margin-bottom: 12px;
-    letter-spacing: 1px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
-.hero h1 em {
+.pulsing-dot {
+    width: 7px;
+    height: 7px;
+    background: #00ffaa;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #00ffaa;
+    animation: pulseDot 1.5s infinite;
+}
+
+@keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+.ticker-content-track {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+}
+
+.ticker-text {
+    display: inline-block;
+    color: #e2e8f0;
+    font-size: 0.92rem;
+    letter-spacing: 0.3px;
+    padding-left: 100%;
+    animation: tickerScroll 24s linear infinite;
+}
+
+.ticker-text:hover {
+    animation-play-state: paused;
+}
+
+@keyframes tickerScroll {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(-100%, 0, 0); }
+}
+
+.ticker-link {
     color: var(--accent-blue);
-    font-style: normal;
+    text-decoration: underline;
+    font-weight: 600;
+    margin-left: 6px;
+    transition: color 0.2s;
 }
 
-.hero p {
-    color: #94a3b8;
-    font-size: 1.1rem;
-    max-width: 600px;
-    margin: 0 auto 40px;
+.ticker-link:hover {
+    color: #ffffff;
+}
+
+.ticker-action-btn {
+    background: var(--accent-blue);
+    color: #060b1a;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 5px 14px;
+    border-radius: 4px;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+}
+
+.ticker-action-btn:hover {
+    background: #ffffff;
+    box-shadow: 0 0 12px rgba(0, 212, 255, 0.8);
+    transform: translateY(-1px);
+}
+
+/* --- Hero Section (two-column like embedded.pivotvlsi.in) --- */
+.संस्थाचित्र-पात्रम् {
+    padding-top: calc(var(--nav-height) + 60px);
+    padding-bottom: 50px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.चित्र-प्रकाशः {
+    width: 90%;
+    max-width: 1200px;
+    border-radius: 15px;
+    box-shadow: 0 10px 50px rgba(0, 0, 0, 0.8);
+    background: radial-gradient(circle at 15% 20%, rgba(0, 212, 255, 0.12), transparent 55%),
+                linear-gradient(135deg, #0a1430 0%, #060b1a 70%);
+    border: 1px solid rgba(0, 212, 255, 0.15);
+    padding: 48px;
+    opacity: 0;
+    animation: slideUpFade 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.परिचय-जालम् {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 40px;
+    align-items: center;
+}
+
+.परिचय-पट्टिका {
+    display: inline-block;
+    background: rgba(0, 212, 255, 0.15);
+    border: 1px solid var(--accent-blue);
+    color: var(--accent-blue);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+
+.परिचय-पाठः h2 {
+    margin: 0 0 16px;
+    font-size: 2.4rem;
+    line-height: 1.18;
+    color: #ffffff;
+}
+
+.परिचय-पाठः p {
+    margin: 0 0 26px;
+    color: #cbd5e1;
+    font-size: 1rem;
     line-height: 1.6;
 }
 
-/* --- Tools Grid --- */
-.tools-section {
-    padding: 0 5% 80px;
+.क्रिया-समूहः {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
 }
 
-.tools-row {
+.भरित-कुञ्जिका {
+    background: var(--accent-blue) !important;
+    color: #060b1a !important;
+}
+
+.भरित-कुञ्जिका:hover {
+    background: #ffffff !important;
+}
+
+.संख्या-पट्टी {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+}
+
+.संख्या-पट्टी strong {
+    display: block;
+    font-size: 1.5rem;
+    color: var(--accent-blue);
+}
+
+.संख्या-पट्टी span {
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+.परिचय-कार्ड {
+    background: #030610;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 30px rgba(0, 212, 255, 0.12);
+}
+
+.चित्रपट-कार्ड {
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+}
+
+.चित्रपट-फ्रेम {
+    width: 100%;
+    aspect-ratio: 720 / 500;
+    border: none;
+    border-radius: 12px;
+    pointer-events: none;
+}
+
+/* --- Quick Links / Tools Section --- */
+.शीघ्रसम्पर्क-विभागः {
+    padding: 60px 5%;
+    background: rgba(255, 255, 255, 0.02);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.सम्पर्क-पङ्क्तिः {
     display: flex;
     justify-content: center;
     gap: 40px;
     max-width: 1000px;
     margin: 0 auto;
-    flex-wrap: wrap;
 }
 
-.tool-card {
+.सम्पर्क-स्तम्भः {
     flex: 1;
-    min-width: 280px;
-    max-width: 420px;
-    background: rgba(255, 255, 255, 0.04);
-    padding: 40px 32px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 40px;
     border-radius: 15px;
     text-align: center;
     border: 1px solid rgba(0, 212, 255, 0.1);
     transition: transform 0.3s ease, border 0.3s ease;
-    opacity: 0;
-    transform: translateY(40px);
 }
 
-.tool-card.visible {
-    animation: slideUpFade 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.tool-card:hover {
+.सम्पर्क-स्तम्भः:hover {
     transform: translateY(-10px);
     border-color: var(--accent-blue);
     background: rgba(0, 212, 255, 0.05);
 }
 
-.tool-icon {
-    font-size: 2.4rem;
-    margin-bottom: 16px;
-}
-
-.tool-card h3 {
-    margin: 0 0 12px;
-    font-size: 1.3rem;
-    color: #e2e8f0;
+.सम्पर्क-स्तम्भः h3 {
+    margin-top: 0;
+    font-size: 1.4rem;
+    color: #cbd5e1;
+    margin-bottom: 25px;
     letter-spacing: 1px;
 }
 
-.tool-card p {
-    color: #94a3b8;
-    font-size: 0.9rem;
-    line-height: 1.5;
-    margin: 0 0 24px;
-}
-
 /* --- Electric Blue Button Glow --- */
-.btn-glow {
+.दीप्ति-कुञ्जिका {
     display: inline-block;
     padding: 12px 28px;
     border: 2px solid #00d4ff;
@@ -174,7 +340,7 @@ nav {
     background: transparent;
 }
 
-.btn-glow:hover {
+.दीप्ति-कुञ्जिका:hover {
     background: rgba(0, 212, 255, 0.1);
     color: #ffffff;
     border-color: #ffffff;
@@ -182,42 +348,159 @@ nav {
     transform: translateY(-3px);
 }
 
-/* --- Footer --- */
+/* --- Features / Highlights Section --- */
+.success-stories {
+    padding: 60px 5%;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.success-stories h2 {
+    font-size: 2rem;
+    color: var(--accent-blue);
+    margin-bottom: 40px;
+}
+
+.testimonials-container {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    max-width: 1200px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+}
+
+.testimonial-card {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 30px;
+    border-radius: 10px;
+    flex: 1;
+    min-width: 250px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    transition: transform 0.3s ease;
+    text-align: left;
+}
+
+.testimonial-card:hover {
+    transform: translateY(-5px);
+}
+
+.testimonial-card h4 {
+    color: var(--accent-blue);
+    margin: 0 0 10px;
+    font-size: 1.1rem;
+}
+
+.testimonial-card p {
+    color: #cbd5e1;
+    margin: 0;
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+.feature-icon {
+    font-size: 2rem;
+    margin-bottom: 12px;
+}
+
+/* --- Footer Section --- */
 .site-footer {
-    padding: 30px 5%;
+    background: #030610;
+    padding: 40px 5% 20px;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     text-align: center;
-    color: #64748b;
-    font-size: 0.85rem;
 }
 
-.site-footer a {
+.footer-content {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    max-width: 1200px;
+    margin: 0 auto;
+    margin-bottom: 30px;
+    gap: 20px;
+}
+
+.footer-section {
+    min-width: 200px;
+    margin-bottom: 20px;
+}
+
+.footer-section h4 {
     color: var(--accent-blue);
-    text-decoration: none;
+    font-size: 1.2rem;
+    margin-bottom: 15px;
 }
 
-.site-footer a:hover {
+.footer-section p, .footer-section a {
+    color: #cbd5e1;
+    text-decoration: none;
+    line-height: 1.6;
+    display: block;
+}
+
+.footer-section a:hover {
+    color: #fff;
     text-decoration: underline;
+}
+
+.footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 20px;
+    color: #888;
+    font-size: 0.9rem;
 }
 
 /* --- Responsive --- */
 @media (max-width: 600px) {
-    .tools-row {
+    .सम्पर्क-पङ्क्तिः {
         flex-direction: column;
-        align-items: center;
     }
-    .hero h1 {
-        font-size: 2rem;
+
+    #शीर्षपट्टिका {
+        flex-direction: column;
+        height: auto;
+        padding: 10px 0;
+        gap: 10px;
     }
-    .nav-links {
-        gap: 16px;
+
+    #मार्गसञ्चारकडी {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding-bottom: 5px;
     }
-    .nav-links a {
+
+    #मार्गसञ्चारकडी a {
         font-size: 0.9rem;
+    }
+
+    .संस्थाचित्र-पात्रम् {
+        padding-top: 120px;
+    }
+
+    .परिचय-जालम् {
+        grid-template-columns: 1fr;
+    }
+
+    .चित्र-प्रकाशः {
+        padding: 24px;
+    }
+
+    .परिचय-पाठः h2 {
+        font-size: 1.6rem;
+    }
+
+    .ticker-action-btn {
+        display: none;
+    }
+
+    .testimonials-container {
+        flex-direction: column;
     }
 }
 
-/* --- Animations --- */
 @keyframes slideUpFade {
     0% {
         opacity: 0;

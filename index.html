@@ -4,46 +4,146 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PIVOT VLSI | FPGA Tools</title>
+    <meta name="description" content="Open-source browser-based FPGA design visualization tools by PIVOT VLSI. Visualize post-PnR netlists for Lattice ECP5 and more.">
+    <meta name="keywords" content="FPGA, ECP5, Lattice, Fabric Viewer, PnR, nextpnr, Yosys, PIVOT VLSI">
+    <meta name="author" content="PIVOT VLSI">
+    <meta property="og:title" content="PIVOT VLSI | FPGA Tools">
+    <meta property="og:description" content="Interactive browser-based tools for FPGA design visualization and analysis.">
+    <meta property="og:type" content="website">
+    <link rel="canonical" href="https://pivotvlsi.in/fpga/">
     <link rel="stylesheet" href="home_page/home_page.css">
 </head>
+
 <body>
 
-    <header class="glass-nav">
-        <nav>
-            <a href="https://pivotvlsi.in" class="nav-logo">PIVOT VLSI <span>FPGA Tools</span></a>
-            <ul class="nav-links">
-                <li><a href="https://pivotvlsi.in">Home</a></li>
-                <li><a href="fpga_website/index.html">Fabric Viewer</a></li>
-            </ul>
-        </nav>
+    <header id="शीर्षपट्टिका">
+        <div id="चिह्नपात्रम्">
+            <img src="https://pivotvlsi.in/home_page/company_logo.png" alt="PIVOT VLSI Logo" id="चिह्नम्">
+        </div>
+        <ul id="मार्गसञ्चारकडी">
+            <li><a href="https://pivotvlsi.in">Home</a></li>
+            <li><a href="ecp5/ecp5.html">ECP5 Viewer</a></li>
+            <li><a href="https://pivotvlsi.in/educational_program/educational_program.html">Courses</a></li>
+            <li><a href="https://pivotvlsi.in/about_us/about_us.html">About</a></li>
+            <li><a href="https://pivotvlsi.in/home_page/contact.html">Contact</a></li>
+        </ul>
     </header>
 
-    <main>
-        <section class="hero">
-            <h1>Open-Source <em>FPGA</em> Tools</h1>
-            <p>Interactive browser-based tools for FPGA design visualization and analysis, built on the open-source Yosys + nextpnr toolchain.</p>
+    <!-- Announcement Ticker -->
+    <aside class="workshop-ticker-wrap" aria-label="Announcement">
+        <div class="ticker-badge">
+            <span class="pulsing-dot"></span> New Tool
+        </div>
+        <div class="ticker-content-track">
+            <div class="ticker-text">
+                &#x1F9E9; <strong>ECP5 Fabric Layout Viewer:</strong> Visualize full Lattice ECP5 chip with design overlay — LUTs, FFs, BRAMs, DSPs, switch matrices &amp; routed nets! <a href="ecp5/ecp5.html" class="ticker-link">Try Now &rarr;</a>
+            </div>
+        </div>
+        <a href="ecp5/ecp5.html" class="ticker-action-btn">Launch Viewer</a>
+    </aside>
+
+    <main id="मुख्यपृष्ठम्">
+        <h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);border:0;">
+            PIVOT VLSI — Open-Source FPGA Design Visualization Tools</h1>
+
+        <section class="संस्थाचित्र-पात्रम्">
+            <div class="चित्र-प्रकाशः परिचय-जालम्">
+                <div class="परिचय-पाठः">
+                    <span class="परिचय-पट्टिका">Lattice ECP5 · nextpnr · Yosys · Open Source</span>
+                    <h2>Visualize Your FPGA Design on the Full Chip Grid</h2>
+                    <p>Load a post-PnR JSON netlist from nextpnr-ecp5 and see your design placed on the complete ECP5 chip — LUTs, FFs, BRAMs, DSPs, I/O pads, switch matrices, and routed nets with Innovus-style toggleable layers.</p>
+                    <div class="क्रिया-समूहः">
+                        <a href="ecp5/ecp5.html" class="दीप्ति-कुञ्जिका भरित-कुञ्जिका">Launch Viewer</a>
+                        <a href="#features" class="दीप्ति-कुञ्जिका">Features</a>
+                    </div>
+                    <div class="संख्या-पट्टी">
+                        <div><strong>4</strong><span>ECP5 Variants</span></div>
+                        <div><strong>11</strong><span>Toggleable Layers</span></div>
+                        <div><strong>100%</strong><span>Open Source</span></div>
+                    </div>
+                </div>
+                <div class="परिचय-कार्ड चित्रपट-कार्ड">
+                    <iframe src="home_page/fpga_animation.html" class="चित्रपट-फ्रेम" title="FPGA Fabric Animation"></iframe>
+                </div>
+            </div>
         </section>
 
-        <section class="tools-section">
-            <div class="tools-row">
-                <div class="tool-card">
-                    <div class="tool-icon">&#x1F9E9;</div>
-                    <h3>Fabric Layout Viewer</h3>
-                    <p>Load a post-PnR JSON netlist and visualize the FPGA fabric with toggleable layers — LUTs, FFs, IOBs, BRAMs, DSPs, switch matrices, and routed nets.</p>
-                    <a href="fpga_website/index.html" class="btn-glow">Launch</a>
+        <section class="शीघ्रसम्पर्क-विभागः">
+            <div class="सम्पर्क-पङ्क्तिः">
+                <div class="सम्पर्क-स्तम्भः">
+                    <h3>ECP5 Fabric Viewer</h3>
+                    <p style="color:#cbd5e1;margin-bottom:20px;">Visualize the complete Lattice ECP5 FPGA chip in your browser. Load a post-PnR JSON netlist from nextpnr-ecp5 and see your design placed on the full chip grid with Innovus-style toggleable layers — LUTs, FFs, IOBs, BRAMs, DSPs, switch matrices, and routed nets.</p>
+                    <a href="ecp5/ecp5.html" class="दीप्ति-कुञ्जिका">Launch Viewer</a>
                 </div>
-                <div class="tool-card">
-                    <div class="tool-icon">&#x1F527;</div>
+                <div class="सम्पर्क-स्तम्भः">
                     <h3>More Tools</h3>
-                    <p>Additional FPGA design tools — timing analysis, utilization reports, and bitstream inspection — coming soon.</p>
-                    <span class="btn-glow" style="opacity:0.4;cursor:default">Coming Soon</span>
+                    <p style="color:#cbd5e1;margin-bottom:20px;">Additional FPGA design tools — timing analysis, utilization reports, bitstream inspection, and support for more Lattice devices — coming soon.</p>
+                    <span class="दीप्ति-कुञ्जिका" style="opacity:0.4;cursor:default">Coming Soon</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="success-stories" id="features">
+            <h2>Features</h2>
+            <div class="testimonials-container">
+                <div class="testimonial-card">
+                    <div class="feature-icon">&#x1F5FA;</div>
+                    <h4>Full-Chip Floorplan</h4>
+                    <p>See the entire ECP5 FPGA on screen — all PLC2 logic tiles, EBR Block RAM columns, DSP columns, and I/O pads rendered as a chip grid. Your design lights up on top, showing exactly where cells are placed and how much of the chip is used.</p>
+                </div>
+                <div class="testimonial-card">
+                    <div class="feature-icon">&#x1F50D;</div>
+                    <h4>Interactive Exploration</h4>
+                    <p>Click any LUT to see its truth table, click a net to trace its route from driver to sink, click a switch matrix to see which nets pass through. Zoom, pan, and double-click to focus on any area of the chip.</p>
+                </div>
+                <div class="testimonial-card">
+                    <div class="feature-icon">&#x1F4CA;</div>
+                    <h4>Utilization at a Glance</h4>
+                    <p>Instantly see resource usage — LUTs 12/24,288 (0.05%), FFs, EBR, DSP, IOB counts with percentages. Auto-detect the ECP5 variant (12F/25F/45F/85F) from your design's BEL coordinates.</p>
                 </div>
             </div>
         </section>
     </main>
 
     <footer class="site-footer">
-        &copy; 2026 <a href="https://pivotvlsi.in">PIVOT VLSI</a> &middot; Open-Source FPGA Tools
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>PIVOT VLSI</h4>
+                <p>Open-source FPGA design tools for the Lattice ECP5 ecosystem.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <a href="https://pivotvlsi.in">Home</a>
+                <a href="ecp5/ecp5.html">ECP5 Viewer</a>
+                <a href="https://pivotvlsi.in/educational_program/educational_program.html">Courses</a>
+                <a href="https://pivotvlsi.in/about_us/about_us.html">About</a>
+                <a href="https://pivotvlsi.in/home_page/contact.html">Contact</a>
+            </div>
+            <div class="footer-section">
+                <h4>Open Source</h4>
+                <a href="https://github.com/YosysHQ/yosys" target="_blank" rel="noopener noreferrer">Yosys</a>
+                <a href="https://github.com/YosysHQ/nextpnr" target="_blank" rel="noopener noreferrer">nextpnr</a>
+                <a href="https://github.com/YosysHQ/prjtrellis" target="_blank" rel="noopener noreferrer">Project Trellis</a>
+            </div>
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <p>Email: info@pivotvlsi.in</p>
+                <div style="margin-top:15px;display:flex;gap:15px;">
+                    <a href="https://www.youtube.com/@PIVOT-vlsi" target="_blank" rel="noopener noreferrer" style="color:#ff0000;display:inline-flex;align-items:center;transition:0.3s;" aria-label="YouTube">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                    </a>
+                    <a href="https://www.linkedin.com/company/pivot-vlsi/" target="_blank" rel="noopener noreferrer" style="color:#0077b5;display:inline-flex;align-items:center;transition:0.3s;" aria-label="LinkedIn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                    </a>
+                    <a href="https://github.com/pivotvlsi" target="_blank" rel="noopener noreferrer" style="color:#ffffff;display:inline-flex;align-items:center;transition:0.3s;" aria-label="GitHub">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 PIVOT VLSI. All rights reserved.
+        </div>
     </footer>
 
     <script src="home_page/home_page.js"></script>

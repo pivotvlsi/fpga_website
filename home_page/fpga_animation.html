@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIVOT VLSI — FPGA Fabric Animation</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #060b1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden;
+}
+.scene {
+  position: relative;
+  width: 720px;
+  height: 500px;
+}
+
+.scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(0,212,255,0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0;
+  animation: gridIn 1s 0.2s ease-out forwards;
+}
+@keyframes gridIn { to { opacity: 1; } }
+
+.logo-img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  object-fit: cover;
+  z-index: 10;
+  animation: logoIn 0.8s 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  filter: drop-shadow(0 0 20px rgba(0,212,255,0.3));
+}
+@keyframes logoIn { to { transform: translate(-50%, -50%) scale(1); } }
+
+.logo-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 200px;
+  height: 200px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid rgba(0,212,255,0.4);
+  z-index: 5;
+  opacity: 0;
+  animation: ringIn 0.6s 0.8s ease-out forwards;
+}
+.logo-ring::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(0,212,255,0.15);
+}
+@keyframes ringIn { to { opacity: 1; } }
+
+.orbit-arc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220px;
+  height: 220px;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  opacity: 0;
+  animation: orbitIn 0.5s 1.2s ease-out forwards;
+}
+.orbit-arc svg { animation: spin 8s linear infinite; }
+@keyframes orbitIn { to { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.traces-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+.trace {
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.t1 { animation: draw 1.2s 1.0s ease-out forwards; }
+.t2 { animation: draw 1.0s 1.2s ease-out forwards; }
+.t3 { animation: draw 0.8s 1.4s ease-out forwards; }
+.t4 { animation: draw 1.1s 1.1s ease-out forwards; }
+.t5 { animation: draw 0.9s 1.3s ease-out forwards; }
+.t6 { animation: draw 1.0s 1.5s ease-out forwards; }
+.t7 { animation: draw 0.7s 1.6s ease-out forwards; }
+.t8 { animation: draw 0.8s 1.7s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+.pin { opacity: 0; }
+.pin:nth-child(1) { animation: pop 0.3s 1.6s ease-out forwards; }
+.pin:nth-child(2) { animation: pop 0.3s 1.65s ease-out forwards; }
+.pin:nth-child(3) { animation: pop 0.3s 1.7s ease-out forwards; }
+.pin:nth-child(4) { animation: pop 0.3s 1.75s ease-out forwards; }
+.pin:nth-child(5) { animation: pop 0.3s 1.8s ease-out forwards; }
+.pin:nth-child(6) { animation: pop 0.3s 1.85s ease-out forwards; }
+.pin:nth-child(7) { animation: pop 0.3s 1.9s ease-out forwards; }
+.pin:nth-child(8) { animation: pop 0.3s 1.95s ease-out forwards; }
+@keyframes pop {
+  0% { opacity: 0; r: 0; }
+  60% { r: 6; }
+  100% { opacity: 1; r: 4; }
+}
+
+.comp-icon { opacity: 0; }
+.ci1 { animation: compIn 0.4s 2.0s ease-out forwards; }
+.ci2 { animation: compIn 0.4s 2.1s ease-out forwards; }
+.ci3 { animation: compIn 0.4s 2.2s ease-out forwards; }
+.ci4 { animation: compIn 0.4s 2.3s ease-out forwards; }
+@keyframes compIn { to { opacity: 1; } }
+
+.led-blink {
+  opacity: 0;
+  animation: ledB 1s 2.5s ease-in-out infinite;
+}
+@keyframes ledB {
+  0%, 100% { opacity: 0; }
+  30%, 70% { opacity: 1; }
+}
+
+/* FPGA chip grid */
+.chip-grid { opacity: 0; animation: compIn 0.6s 0.5s ease-out forwards; }
+.tile-pulse {
+  animation: tilePulse 3s ease-in-out infinite;
+}
+@keyframes tilePulse {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.35; }
+}
+
+.text-layer {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: 30px;
+  text-align: center;
+  z-index: 10;
+}
+.brand-name {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 5px;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  opacity: 0;
+  animation: txtUp 0.6s 2.0s ease-out forwards;
+}
+.sim-title {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #fff;
+  margin-top: 6px;
+  opacity: 0;
+  animation: txtUp 0.6s 2.2s ease-out forwards;
+}
+.sim-title span { color: #00d4ff; }
+.tagline {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 8px;
+  opacity: 0;
+  animation: txtUp 0.5s 2.5s ease-out forwards;
+}
+.tagline .cur {
+  display: inline-block;
+  width: 7px;
+  height: 13px;
+  background: #00d4ff;
+  vertical-align: middle;
+  margin-left: 2px;
+  opacity: 0;
+  animation: blink 1s 3s step-end infinite;
+}
+@keyframes txtUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes blink {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+.corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: rgba(0,212,255,0.15);
+  border-style: solid;
+  opacity: 0;
+  animation: fadeIn 0.5s 0.5s ease-out forwards;
+}
+@keyframes fadeIn { to { opacity: 1; } }
+.corner.tl { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
+.corner.tr { top: 10px; right: 10px; border-width: 1px 1px 0 0; }
+.corner.bl { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; }
+.corner.br { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="corner tl"></div>
+  <div class="corner tr"></div>
+  <div class="corner bl"></div>
+  <div class="corner br"></div>
+
+  <img src="https://pivotvlsi.in/home_page/company_logo.png" alt="PIVOT VLSI Logo" class="logo-img">
+  <div class="logo-ring"></div>
+
+  <div class="orbit-arc">
+    <svg viewBox="0 0 220 220">
+      <circle cx="110" cy="110" r="105" fill="none" stroke="rgba(0,212,255,0.3)" stroke-width="1.5" stroke-dasharray="40 260" stroke-linecap="round"/>
+      <circle cx="110" cy="110" r="105" fill="none" stroke="rgba(0,212,255,0.15)" stroke-width="1" stroke-dasharray="20 300" stroke-dashoffset="180" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- FPGA chip grid behind the logo -->
+  <svg class="traces-svg chip-grid" viewBox="0 0 720 500">
+    <!-- 6x4 grid of FPGA tiles around the logo area -->
+    <!-- Top-left cluster -->
+    <rect x="60" y="60" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0s"/>
+    <rect x="84" y="60" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.3s"/>
+    <rect x="108" y="60" width="18" height="18" rx="2" fill="#5b2d8e" opacity="0.25" class="tile-pulse" style="animation-delay:0.6s"/>
+    <rect x="60" y="84" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.2s"/>
+    <rect x="84" y="84" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.5s"/>
+    <rect x="108" y="84" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.8s"/>
+    <rect x="60" y="108" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.1s"/>
+    <rect x="84" y="108" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.4s"/>
+    <rect x="108" y="108" width="18" height="18" rx="2" fill="#5b2d8e" opacity="0.25" class="tile-pulse" style="animation-delay:0.7s"/>
+
+    <!-- Top-right cluster -->
+    <rect x="594" y="60" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.1s"/>
+    <rect x="618" y="60" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.4s"/>
+    <rect x="642" y="60" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.7s"/>
+    <rect x="594" y="84" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.3s"/>
+    <rect x="618" y="84" width="18" height="18" rx="2" fill="#0e6e6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.6s"/>
+    <rect x="642" y="84" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.9s"/>
+    <rect x="594" y="108" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.2s"/>
+    <rect x="618" y="108" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.5s"/>
+    <rect x="642" y="108" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.8s"/>
+
+    <!-- Bottom-left cluster -->
+    <rect x="60" y="360" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.4s"/>
+    <rect x="84" y="360" width="18" height="18" rx="2" fill="#0e6e6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.7s"/>
+    <rect x="108" y="360" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:1.0s"/>
+    <rect x="60" y="384" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.5s"/>
+    <rect x="84" y="384" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.8s"/>
+    <rect x="108" y="384" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:1.1s"/>
+
+    <!-- Bottom-right cluster -->
+    <rect x="594" y="360" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.6s"/>
+    <rect x="618" y="360" width="18" height="18" rx="2" fill="#5b2d8e" opacity="0.25" class="tile-pulse" style="animation-delay:0.9s"/>
+    <rect x="642" y="360" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:1.2s"/>
+    <rect x="594" y="384" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:0.7s"/>
+    <rect x="618" y="384" width="18" height="18" rx="2" fill="#1a3a6e" opacity="0.25" class="tile-pulse" style="animation-delay:1.0s"/>
+    <rect x="642" y="384" width="18" height="18" rx="2" fill="#0e6e6e" opacity="0.25" class="tile-pulse" style="animation-delay:1.3s"/>
+
+    <!-- I/O pads along edges (orange) -->
+    <rect x="30" y="140" width="12" height="8" rx="1" fill="#c47a2a" opacity="0.3" class="tile-pulse" style="animation-delay:0.2s"/>
+    <rect x="30" y="180" width="12" height="8" rx="1" fill="#c47a2a" opacity="0.3" class="tile-pulse" style="animation-delay:0.5s"/>
+    <rect x="30" y="220" width="12" height="8" rx="1" fill="#c47a2a" opacity="0.3" class="tile-pulse" style="animation-delay:0.8s"/>
+    <rect x="30" y="260" width="12" height="8" rx="1" fill="#c47a2a" opacity="0.3" class="tile-pulse" style="animation-delay:1.1s"/>
+    <rect x="30" y="300" width="12" height="8" rx="1" fill="#c47a2a" opacity="0.3" class="tile-pulse" style="animation-delay:1.4s"/>
+    <rect x="678" y="140" width="12" height="8" rx="1" fill="#c47a2a" opacity="0.3" class="tile-pulse" style="animation-delay:0.3s"/>
+    <rect x="678" y="180" width="12" height="8" rx="1" fill="#c47a2a" opacity="0.3" class="tile-pulse" style="animation-delay:0.6s"/>
+    <rect x="678" y="220" width="12" height="8" rx="1" fill="#c47a2a" opacity="0.3" class="tile-pulse" style="animation-delay:0.9s"/>
+    <rect x="678" y="260" width="12" height="8" rx="1" fill="#c47a2a" opacity="0.3" class="tile-pulse" style="animation-delay:1.2s"/>
+    <rect x="678" y="300" width="12" height="8" rx="1" fill="#c47a2a" opacity="0.3" class="tile-pulse" style="animation-delay:1.5s"/>
+  </svg>
+
+  <!-- Circuit traces — FPGA routing style (Manhattan routes) -->
+  <svg class="traces-svg" viewBox="0 0 720 500">
+    <!-- Horizontal bus from left I/O to logic -->
+    <path class="trace t1" d="M 42 144 L 60 144 L 60 72 L 130 72" stroke="#00d4ff" stroke-width="2"/>
+    <!-- Right I/O to logic -->
+    <path class="trace t2" d="M 678 144 L 660 144 L 660 72 L 612 72" stroke="#00d4ff" stroke-width="2"/>
+    <!-- Bottom-left routing -->
+    <path class="trace t3" d="M 42 264 L 60 264 L 60 372 L 130 372" stroke="#00d4ff" stroke-width="2"/>
+    <!-- Clock net (red) -->
+    <path class="trace t4" d="M 678 304 L 660 304 L 660 396 L 612 396" stroke="#ff4444" stroke-width="2" opacity="0.6"/>
+    <!-- Internal routing -->
+    <path class="trace t5" d="M 126 72 L 126 60 L 200 60 L 200 140" stroke="rgba(0,212,255,0.25)" stroke-width="1.5"/>
+    <path class="trace t6" d="M 594 72 L 594 60 L 520 60 L 520 140" stroke="rgba(0,212,255,0.25)" stroke-width="1.5"/>
+    <!-- Cross-chip routes -->
+    <path class="trace t7" d="M 126 384 L 126 420 L 200 420" stroke="rgba(0,212,255,0.25)" stroke-width="1.5"/>
+    <path class="trace t8" d="M 594 396 L 594 420 L 520 420" stroke="rgba(0,212,255,0.25)" stroke-width="1.5"/>
+
+    <!-- Pin dots at trace endpoints -->
+    <g fill="#C8A415" stroke="#7A6300" stroke-width="0.5">
+      <circle class="pin" cx="130" cy="72" r="4"/>
+      <circle class="pin" cx="612" cy="72" r="4"/>
+      <circle class="pin" cx="130" cy="372" r="4"/>
+      <circle class="pin" cx="612" cy="396" r="4"/>
+      <circle class="pin" cx="200" cy="140" r="4"/>
+      <circle class="pin" cx="520" cy="140" r="4"/>
+      <circle class="pin" cx="200" cy="420" r="4"/>
+      <circle class="pin" cx="520" cy="420" r="4"/>
+    </g>
+
+    <!-- FPGA component icons -->
+    <!-- LUT4 symbol (top-left) -->
+    <g class="comp-icon ci1">
+      <polygon points="140,55 140,90 170,72" fill="none" stroke="#00d4ff" stroke-width="1.5"/>
+      <text x="155" y="102" text-anchor="middle" fill="#64748b" font-family="Consolas, monospace" font-size="9">LUT4</text>
+    </g>
+
+    <!-- FF symbol (top-right) -->
+    <g class="comp-icon ci2">
+      <rect x="600" y="58" width="24" height="28" fill="none" stroke="#00d4ff" stroke-width="1.5" rx="1"/>
+      <polyline points="600,80 607,72 600,64" fill="none" stroke="#00d4ff" stroke-width="1"/>
+      <text x="612" y="102" text-anchor="middle" fill="#64748b" font-family="Consolas, monospace" font-size="9">FF</text>
+    </g>
+
+    <!-- BRAM symbol (bottom-left) -->
+    <g class="comp-icon ci3">
+      <rect x="128" y="360" width="30" height="22" fill="none" stroke="#a855f7" stroke-width="1.5" rx="2"/>
+      <line x1="143" y1="360" x2="143" y2="382" stroke="#a855f7" stroke-width="0.8" opacity="0.5"/>
+      <circle cx="143" cy="395" r="8" fill="#a855f7" opacity="0" class="led-blink"/>
+      <text x="143" y="400" text-anchor="middle" fill="#64748b" font-family="Consolas, monospace" font-size="9">BRAM</text>
+    </g>
+
+    <!-- DSP symbol (bottom-right) -->
+    <g class="comp-icon ci4">
+      <rect x="597" y="384" width="30" height="22" fill="none" stroke="#14b8a6" stroke-width="1.5" rx="2"/>
+      <text x="612" y="398" text-anchor="middle" fill="#14b8a6" font-size="8" font-family="Consolas, monospace" opacity="0.7">x</text>
+      <text x="612" y="420" text-anchor="middle" fill="#64748b" font-family="Consolas, monospace" font-size="9">DSP</text>
+    </g>
+
+    <!-- Signal pulses along traces -->
+    <circle r="3" fill="#00d4ff" opacity="0.9">
+      <animate attributeName="opacity" values="0;1;1;0" dur="2s" begin="2.5s" repeatCount="indefinite"/>
+      <animateMotion dur="2s" begin="2.5s" repeatCount="indefinite" path="M 42 144 L 60 144 L 60 72 L 130 72"/>
+    </circle>
+    <circle r="2.5" fill="#ff4444" opacity="0.8">
+      <animate attributeName="opacity" values="0;1;1;0" dur="2.5s" begin="3s" repeatCount="indefinite"/>
+      <animateMotion dur="2.5s" begin="3s" repeatCount="indefinite" path="M 678 304 L 660 304 L 660 396 L 612 396"/>
+    </circle>
+    <circle r="2.5" fill="#00d4ff" opacity="0.7">
+      <animate attributeName="opacity" values="0;1;1;0" dur="2.2s" begin="2.8s" repeatCount="indefinite"/>
+      <animateMotion dur="2.2s" begin="2.8s" repeatCount="indefinite" path="M 678 144 L 660 144 L 660 72 L 612 72"/>
+    </circle>
+
+    <!-- Pin labels -->
+    <text x="200" y="155" text-anchor="middle" fill="rgba(0,212,255,0.3)" font-family="Consolas, monospace" font-size="8" class="comp-icon ci1">IOB_A</text>
+    <text x="520" y="155" text-anchor="middle" fill="rgba(0,212,255,0.3)" font-family="Consolas, monospace" font-size="8" class="comp-icon ci2">IOB_B</text>
+    <text x="200" y="435" text-anchor="middle" fill="rgba(0,212,255,0.3)" font-family="Consolas, monospace" font-size="8" class="comp-icon ci3">EBR_0</text>
+    <text x="520" y="435" text-anchor="middle" fill="rgba(0,212,255,0.3)" font-family="Consolas, monospace" font-size="8" class="comp-icon ci4">DSP_0</text>
+  </svg>
+
+  <!-- Text layer -->
+  <div class="text-layer">
+    <div class="brand-name">PIVOT VLSI</div>
+    <div class="sim-title">FPGA <span>Fabric Viewer</span></div>
+    <div class="tagline">nextpnr-ecp5 &bull; Yosys &bull; Project Trellis<span class="cur"></span></div>
+  </div>
+</div>
+
+</body>
+</html>
