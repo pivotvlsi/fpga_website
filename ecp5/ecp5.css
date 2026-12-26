@@ -301,3 +301,26 @@ svg[data-lod="1"] #स्तर-सीआईबी .सूक्ष्मवि�
 }
 
 /* LOD 2 (Close zoom): show everything including all pins & PIPs */
+
+/* Interactive wire & gate highlight on click (ported from plc2) */
+.सक्रियतार {
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+.सक्रियतार:hover {
+  stroke: #ffffff !important;
+  opacity: 1 !important;
+}
+
+.प्रकाशित-तार {
+  stroke: #ffeb3b !important;
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 1px #ffeb3b);
+}
+
+.प्रकाशित-द्वार rect,
+.प्रकाशित-द्वार polygon {
+  stroke: #ffeb3b !important;
+  filter: drop-shadow(0 0 1.5px #ffeb3b);
+}
