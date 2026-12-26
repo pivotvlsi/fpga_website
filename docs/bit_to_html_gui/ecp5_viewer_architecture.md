@@ -76,6 +76,22 @@
 88. > "its not as per plc2.html, it has seperate clock path, visual clarity etc"
 89. > "what is asked is just replicate that 4 PLC2 as a top level in this. is it too much to ask? what issue are u facing?"
 90. > "just expand it to match the fpga we had earlier"
+91. > "nice, now commit and push"
+92. > "now, like plc2, create a seperate gui for bram"
+93. > "nice, now integrate this into top ecp5"
+94. > "update the layers as well"
+95. > "if we zoom in, then zoomed out, delete the details thats already loaded so that it will be uniform"
+96. > "if we scroll down, load BRAM that is in focus"
+97. > "now create dsp seperately as well"
+98. > "now update the top level"
+99. > "update inside IO as well"
+100. > "add the top and bottom scrollbars as well"
+101. > "but IO also have muxes right?"
+102. > "yes, create standalone IO"
+103. > "is the connection proper here? is there any mux/switchbox in ECP5?"
+104. > "yes, fix"
+105. > "make this proper"
+106. > "why I T and O connect with only one wire and not via a switchbox?"
 66. > "understand this environment first"
 67. > "Fix the docs — Correct the stale status, file layout and tests sections in both architecture docs"
 68. > "within PLC, create CIB and SW instead of mux and make it clear visualisation. update the docs as well"
@@ -85,6 +101,9 @@
 72. > "zoom into one PLC2 tile and check if all muxes are clear. also make wires in seperate layer. also wires layer selectable. connections also same as ECP5, dont simplify for visualisation"
 73. > "can u check plc.html?"
 74. > "is it as per ECP5? all wire shouldnot hang, each wire should have mux/crossbar like that"
+75. > "now connect this to top" (integrate standalone `io/io.js` PIC / IOLOGIC + `CIB_PIC` 4:1 switchbox schematic into top-level `ecp5/ecp5.js`)
+76. > "do pll seperately" (create standalone `pll/` viewer for ECP5 `EHXPLLL` sysCLOCK PLL + `CIB_PLL` switchboxes)
+77. > "yes, add this in the top" (integrate corner `EHXPLLL` PLL blocks + `PLL (EHXPLLL)` sidebar layer into top-level `ecp5/ecp5.js`)
 
 ---
 

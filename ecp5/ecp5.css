@@ -324,3 +324,51 @@ svg[data-lod="1"] #स्तर-सीआईबी .सूक्ष्मवि�
   stroke: #ffeb3b !important;
   filter: drop-shadow(0 0 1.5px #ffeb3b);
 }
+
+/* --- Canvas Scrollbars (Horizontal bottom + Vertical right) --- */
+.पट्टिका {
+  position: fixed;
+  background: rgba(9, 17, 38, 0.85);
+  z-index: 200;
+  user-select: none;
+}
+
+.पट्टिका.क्षैतिज {
+  left: 220px;
+  right: 14px;
+  bottom: 0;
+  height: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.पट्टिका.ऊर्ध्वाधर {
+  top: 90px;
+  right: 0;
+  bottom: 14px;
+  width: 14px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.पट्टिका .अङ्गुष्ठ {
+  position: absolute;
+  background: rgba(0, 212, 255, 0.45);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.पट्टिका .अङ्गुष्ठ:hover {
+  background: rgba(0, 212, 255, 0.75);
+}
+
+.पट्टिका.क्षैतिज .अङ्गुष्ठ {
+  top: 2px;
+  height: 10px;
+  min-width: 28px;
+}
+
+.पट्टिका.ऊर्ध्वाधर .अङ्गुष्ठ {
+  left: 2px;
+  width: 10px;
+  min-height: 28px;
+}

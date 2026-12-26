@@ -1,0 +1,220 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #060b1a;
+  color: #e0e0e0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+#शीर्षपट्टिका {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 50px;
+  z-index: 1000;
+  background: rgba(6, 11, 26, 0.92);
+  backdrop-filter: blur(15px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 20px;
+}
+
+#चिह्नपात्रम् {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#चिह्नम् {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+.शीर्षनाम {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1ABC9C;
+  letter-spacing: 0.6px;
+}
+
+#मार्गसञ्चारकडी {
+  display: flex;
+  list-style: none;
+  gap: 24px;
+}
+
+#मार्गसञ्चारकडी a {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+#मार्गसञ्चारकडी a:hover {
+  color: #00d4ff;
+}
+
+#उपकरणपट्ट {
+  position: fixed;
+  top: 50px;
+  left: 0;
+  width: 100%;
+  height: 40px;
+  z-index: 900;
+  background: rgba(9, 17, 38, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+}
+
+#उपकरणपट्ट button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#उपकरणपट्ट button:hover {
+  background: rgba(26, 188, 156, 0.22);
+  color: #48c9b0;
+  border-color: rgba(26, 188, 156, 0.55);
+}
+
+#कार्यक्षेत्रम् {
+  position: fixed;
+  top: 90px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+}
+
+#पार्श्वपट्टिका {
+  width: 230px;
+  min-width: 230px;
+  height: 100%;
+  background: rgba(6, 11, 26, 0.96);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  overflow-y: auto;
+  user-select: none;
+}
+
+#स्तरफलक .panel-header {
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1ABC9C;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#स्तरफलक .panel-body {
+  padding: 8px 0;
+}
+
+.layer-row {
+  display: grid;
+  grid-template-columns: 16px 1fr 22px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.layer-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.layer-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.layer-row input[type=checkbox] {
+  display: none;
+}
+
+.layer-row .chk {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #666;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: #1ABC9C;
+}
+
+.layer-row input:checked + .chk {
+  border-color: #1ABC9C;
+}
+
+.layer-row input:checked + .chk::after {
+  content: '✓';
+}
+
+#तन्त्रपट {
+  flex: 1;
+  height: 100%;
+  cursor: grab;
+  overflow: hidden;
+}
+
+#तन्त्रपट:active {
+  cursor: grabbing;
+}
+
+#तन्त्रपट svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Interactive wire & gate highlight on click */
+.सक्रियतार {
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+.सक्रियतार:hover {
+  stroke: #ffffff !important;
+  stroke-width: 3 !important;
+  opacity: 1 !important;
+}
+
+.प्रकाशित-तार {
+  stroke: #ffeb3b !important;
+  stroke-width: 3.2 !important;
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 4px #ffeb3b);
+}
+
+.प्रकाशित-द्वार rect,
+.प्रकाशित-द्वार polygon {
+  stroke: #ffeb3b !important;
+  stroke-width: 3 !important;
+  filter: drop-shadow(0 0 6px #ffeb3b);
+}
