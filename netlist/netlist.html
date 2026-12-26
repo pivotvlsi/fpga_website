@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIVOT VLSI | ECP5 Netlist Viewer</title>
+<link rel="stylesheet" href="netlist.css">
+</head>
+<body>
+
+<header id="शीर्षपट्टिका">
+  <div id="चिह्नपात्रम्">
+    <img src="https://pivotvlsi.in/home_page/company_logo.png" alt="PIVOT VLSI Logo" id="चिह्नम्">
+    <span class="शीर्षनाम">ECP5 Netlist Viewer</span>
+  </div>
+  <ul id="मार्गसञ्चारकडी">
+    <li><a href="../ecp5/ecp5.html">ECP5 Full Chip</a></li>
+    <li><a href="../plc2/plc2.html">PLC2</a></li>
+    <li><a href="../bram/bram.html">BRAM</a></li>
+    <li><a href="../dsp/dsp.html">DSP</a></li>
+    <li><a href="../io/io.html">IO</a></li>
+    <li><a href="../pll/pll.html">PLL</a></li>
+  </ul>
+</header>
+
+<div id="उपकरणपट्ट" role="toolbar" aria-label="Netlist Controls">
+  <input type="text" id="अन्वेषणक्षेत्रम्" placeholder="Search netlist (cell, net, port, BEL)..." aria-label="Search netlist">
+  <button id="अन्वेषणबटन" title="Search Next" aria-label="Search">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+  </button>
+  <span class="toolbar-sep" aria-hidden="true"></span>
+  <button id="प्रतिलिपिबटन" title="Copy Netlist" aria-label="Copy Netlist">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+    </svg>
+  </button>
+  <span id="अन्वेषणस्थिति"></span>
+</div>
+
+<main id="मुख्यफलक">
+  <div id="पङ्क्तिपट"></div>
+</main>
+
+<script src="netlist.js"></script>
+</body>
+</html>

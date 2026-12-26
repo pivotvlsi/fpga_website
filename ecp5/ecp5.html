@@ -16,6 +16,8 @@
   <ul id="मार्गसञ्चारकडी">
     <li><a href="https://pivotvlsi.in">Home</a></li>
     <li><a href="ecp5.html">ECP5 Viewer</a></li>
+    <li><a href="../netlist/netlist.html" target="_blank" rel="noopener">Netlist</a></li>
+    <li><a href="../docs/tcl_docs.html" target="_blank" rel="noopener">Tcl Docs</a></li>
     <li><a href="https://pivotvlsi.in/educational_program/educational_program.html">Courses</a></li>
     <li><a href="https://pivotvlsi.in/about_us/about_us.html">About</a></li>
     <li><a href="https://pivotvlsi.in/home_page/contact.html">Contact</a></li>
@@ -51,12 +53,37 @@
       <line x1="3" y1="21" x2="10" y2="14"></line>
     </svg>
   </button>
+  <span class="toolbar-sep" aria-hidden="true"></span>
+  <input type="file" id="सञ्चिकाचयनम्" accept=".json" hidden>
+  <button id="जेसनभारणम्" title="Load nextpnr JSON" aria-label="Load nextpnr JSON">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+      <polyline points="17 8 12 3 7 8"></polyline>
+      <line x1="12" y1="3" x2="12" y2="15"></line>
+    </svg>
+  </button>
+  <button id="अभिकल्पस्वच्छम्" title="Clear Loaded Design" aria-label="Clear Loaded Design">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+  </button>
 </div>
 
-<!-- Main Workspace: Left Sidebar (Layers) + Fabric Canvas -->
-<div id="कार्यक्षेत्रम्">
+<!-- Tab Bar: FPGA_viewer | Netlist Viewer | Tcl Console | Dynamic Timing/Area Reports | + -->
+<div id="पटलपट्टिका" role="tablist" aria-label="Workspace Tabs">
+  <button class="पटलबटन सक्रिय" data-panel="कार्यक्षेत्रम्" role="tab" aria-selected="true" draggable="true">FPGA_viewer</button>
+  <button class="पटलबटन" data-panel="जालपटलम्" role="tab" aria-selected="false" draggable="true">Netlist Viewer</button>
+  <button class="पटलबटन" data-panel="टीसीएलपटलम्" role="tab" aria-selected="false" draggable="true">Tcl Console</button>
+  <input type="file" id="प्रतिवेदनचयनम्" accept=".txt,.rpt,.log" hidden>
+  <button id="प्रतिवेदनजोड़बटन" title="Open Area / Timing Report (.txt, .rpt)" aria-label="Open Report">+</button>
+</div>
+
+<!-- Tab 1: FPGA_viewer (Left Sidebar + Fabric Canvas) -->
+<div id="कार्यक्षेत्रम्" class="पटलखण्ड सक्रिय">
   <aside id="पार्श्वपट्टिका">
     <div id="स्तरफलक"></div>
+    <div id="अभिकल्पसारांश"></div>
   </aside>
 
   <main id="तन्त्रपट"></main>
@@ -68,7 +95,27 @@
   </div>
 </div>
 
+<!-- Tab 2: Netlist Viewer -->
+<div id="जालपटलम्" class="पटलखण्ड" hidden>
+  <iframe id="जालफ्रेम" src="../netlist/netlist.html" title="Netlist Viewer"></iframe>
+</div>
+
+<!-- Tab 3: Tcl Console (Linux-shell style) -->
+<div id="टीसीएलपटलम्" class="पटलखण्ड" hidden>
+  <div id="टीसीएलटर्मिनल">
+    <div id="टीसीएलनिर्गम"></div>
+    <div id="टीसीएलनिवेशपात्रम्">
+      <span class="टीसीएलप्रॉम्प्ट">PIVOT&gt;</span>
+      <input type="text" id="टीसीएलनिवेश" autocomplete="off" spellcheck="false" aria-label="Tcl Shell Input">
+    </div>
+  </div>
+</div>
+
+<!-- Dynamic Timing Report Tabs Container -->
+<div id="समयपटलसमूह"></div>
+
 <script src="ecp5_chipdb.js"></script>
 <script src="ecp5.js"></script>
+<script src="ecp5_tabs.js"></script>
 </body>
 </html>

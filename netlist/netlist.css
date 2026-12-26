@@ -1,0 +1,112 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #050914;
+  color: #e2e8f0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+#शीर्षपट्टिका {
+  position: fixed; top: 0; left: 0; width: 100%; height: 50px; z-index: 1000;
+  background: rgba(6, 11, 26, 0.94);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 5px 20px;
+}
+
+#चिह्नपात्रम् { display: flex; align-items: center; gap: 12px; }
+#चिह्नम् { width: 36px; height: 36px; border-radius: 50%; object-fit: contain; }
+.शीर्षनाम { font-size: 14px; font-weight: 700; color: #00ffcc; letter-spacing: 0.5px; }
+
+#मार्गसञ्चारकडी { display: flex; list-style: none; gap: 22px; }
+#मार्गसञ्चारकडी a { color: #cbd5e1; text-decoration: none; font-size: 13px; font-weight: 500; }
+#मार्गसञ्चारकडी a:hover { color: #00d4ff; }
+
+#उपकरणपट्ट {
+  position: fixed; top: 50px; left: 0; width: 100%; height: 42px; z-index: 900;
+  background: rgba(9, 17, 38, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex; align-items: center; gap: 8px; padding: 0 14px;
+}
+
+#उपकरणपट्ट button {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 28px; min-width: 28px; padding: 0 10px;
+  background: rgba(255, 255, 255, 0.04); color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 6px;
+  cursor: pointer; font-size: 12px; font-weight: 600;
+}
+
+#उपकरणपट्ट button:hover {
+  background: rgba(0, 212, 255, 0.15); color: #00d4ff; border-color: rgba(0, 212, 255, 0.45);
+}
+
+.toolbar-sep { width: 1px; height: 20px; background: rgba(255, 255, 255, 0.14); margin: 0 2px; }
+
+#अन्वेषणक्षेत्रम् {
+  width: 300px; height: 28px; padding: 0 10px;
+  background: #060b1a; color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px;
+  font-size: 12.5px; outline: none;
+}
+
+#अन्वेषणक्षेत्रम्:focus { border-color: #00d4ff; }
+
+#अन्वेषणस्थिति {
+  font-size: 11.5px; color: #7fb3e8; font-family: monospace; margin-left: 4px;
+}
+
+#मुख्यफलक {
+  position: fixed; top: 92px; left: 0; right: 0; bottom: 0;
+  overflow: auto; background: #050914;
+}
+
+#पङ्क्तिपट {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 13px; line-height: 1.55;
+  padding: 10px 0 40px;
+  min-width: max-content;
+}
+
+.कोडपङ्क्ति {
+  display: flex;
+  padding: 0 16px 0 0;
+}
+
+.कोडपङ्क्ति:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.कोडपङ्क्ति.अन्वेषणमेल {
+  background: rgba(0, 212, 255, 0.12);
+}
+
+.कोडपङ्क्ति.सक्रियमेल {
+  background: rgba(0, 255, 204, 0.24);
+}
+
+.पङ्क्तिसंख्या {
+  width: 58px; flex-shrink: 0;
+  text-align: right; padding-right: 14px;
+  color: #475569; user-select: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  margin-right: 14px;
+}
+
+.पङ्क्तिपाठ {
+  white-space: pre;
+  color: #e2e8f0;
+  user-select: text;
+}
+
+/* Hide duplicate top header when embedded inside ecp5.html tab */
+body.संलग्न #शीर्षपट्टिका { display: none; }
+body.संलग्न #उपकरणपट्ट { top: 0; }
+body.संलग्न #मुख्यफलक { top: 42px; }

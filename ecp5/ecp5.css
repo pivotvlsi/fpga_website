@@ -132,15 +132,218 @@ html, body {
   margin: 0 4px;
 }
 
-/* --- Main Workspace --- */
-#कार्यक्षेत्रम् {
+/* --- Tab Bar (below toolbar) --- */
+#पटलपट्टिका {
   position: fixed;
   top: 90px;
+  left: 0;
+  width: 100%;
+  height: 34px;
+  z-index: 880;
+  background: #070e20;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 0 12px;
+  overflow-x: auto;
+}
+
+.पटलबटन {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #94a3b8;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.पटलबटन:hover {
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.पटलबटन.सक्रिय {
+  background: #060b1a;
+  color: #00ffcc;
+  border-color: rgba(0, 255, 204, 0.45);
+}
+
+.पटलबन्द {
+  font-size: 13px;
+  line-height: 1;
+  color: #94a3b8;
+  padding: 0 2px;
+}
+
+.पटलबन्द:hover {
+  color: #ff6b6b;
+}
+
+#प्रतिवेदनजोड़बटन {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: rgba(0, 212, 255, 0.08);
+  color: #00d4ff;
+  border: 1px solid rgba(0, 212, 255, 0.35);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#प्रतिवेदनजोड़बटन:hover {
+  background: rgba(0, 255, 204, 0.2);
+  color: #00ffcc;
+}
+
+.पटलबटन.खींचमान {
+  opacity: 0.45;
+}
+
+.प्रतिवेदनपाठ {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  padding: 16px 22px;
+  background: #050914;
+  color: #e2e8f0;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre;
+  user-select: text;
+}
+
+/* --- Main Workspace --- */
+#कार्यक्षेत्रम्, .पटलखण्ड {
+  position: fixed;
+  top: 124px;
   left: 0;
   right: 0;
   bottom: 0;
   display: flex;
 }
+
+.पटलखण्ड[hidden] {
+  display: none !important;
+}
+
+#जालफ्रेम {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #060b1a;
+}
+
+/* --- Tcl Console (Linux-shell style) --- */
+#टीसीएलपटलम् {
+  flex-direction: column;
+  background: #050914;
+  font-family: 'Consolas', 'Courier New', monospace;
+  cursor: text;
+}
+
+#टीसीएलटर्मिनल {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 18px;
+}
+
+#टीसीएलनिर्गम {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+#टीसीएलनिवेशपात्रम् {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.टीसीएलप्रॉम्प्ट {
+  color: #00ffcc;
+  font-weight: 700;
+  font-size: 13px;
+  user-select: none;
+}
+
+#टीसीएलनिवेश {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.55;
+  caret-color: #00ffcc;
+}
+
+/* --- Dynamic Timing Report Tab --- */
+.समयपटल {
+  flex-direction: column;
+  padding: 18px 24px;
+  overflow-y: auto;
+  background: #060b1a;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.समयशीर्ष {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.समयशीर्ष h2 {
+  font-size: 16px;
+  color: #00ffcc;
+}
+
+.समयसारणी {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: monospace;
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+.समयसारणी th, .समयसारणी td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+}
+
+.समयसारणी th {
+  color: #7fb3e8;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.समयसारणी tr:hover td {
+  background: rgba(0, 212, 255, 0.08);
+}
+
+.उत्तीर्णमान { color: #2ecc71; font-weight: 700; }
+.विफलमान { color: #ff6b6b; font-weight: 700; }
 
 /* --- Left Sidebar (Layers) --- */
 #पार्श्वपट्टिका {
@@ -371,4 +574,49 @@ svg[data-lod="1"] #स्तर-सीआईबी .सूक्ष्मवि�
   left: 2px;
   width: 10px;
   min-height: 28px;
+}
+
+/* --- Design Summary Panel (JSON Overlay) --- */
+#अभिकल्पसारांश {
+  margin-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 10px 8px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.सारांशशीर्षक {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #00ffcc;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.सारांशनाम {
+  font-family: monospace;
+  font-size: 11px;
+  color: #f8fafc;
+  margin-bottom: 8px;
+  word-break: break-all;
+}
+
+.सारांशपङ्क्ति {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-family: monospace;
+}
+
+.सारांशमान {
+  color: #00d4ff;
+  font-weight: 700;
+}
+
+.सारांशसंकेत {
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.4;
 }

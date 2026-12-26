@@ -24,10 +24,12 @@ const स्तरविन्यासः = [
   { नाम: 'स्तर-वहन',      शीर्षकम्: 'Carry Chain (CCU2C)',        वर्णः: '#38BDF8', दृश्यम्: true },
   { नाम: 'स्तर-स्विच',    शीर्षकम्: 'Switch Matrices (T0-T3)',    वर्णः: '#00D4FF', दृश्यम्: true },
   { नाम: 'स्तर-घटिजाल',   शीर्षकम्: 'Global Clocks (GCLK0/1)',    वर्णः: '#FF5252', दृश्यम्: true },
-  { नाम: 'स्तर-तार',      शीर्षकम्: 'Routing Tracks',             वर्णः: '#4A7090', दृश्यम्: true }
+  { नाम: 'स्तर-तार',      शीर्षकम्: 'Routing Tracks',             वर्णः: '#4A7090', दृश्यम्: true },
+  { नाम: 'स्तर-अभिकल्प',  शीर्षकम्: 'Design Overlay (JSON)',      वर्णः: '#00FFCC', दृश्यम्: true }
 ];
 
 let वर्तमानSVG = null;
+let वर्तमानअभिकल्प = null;
 
 function नवतत्त्वम्(टैग, गुणाः = {}) {
   const तत्त्वम् = document.createElementNS(नामस्थानम्, टैग);
@@ -1247,6 +1249,9 @@ function पादवलयचित्रणम्(प्रकारनाम)
     }
   };
 
+  svg._फलकसूची = फलकसूची;
+  svg._परिमाण = { tileW, tileH, स्तम्भाः, पङ्क्तयः };
+
   तन्त्रपट.appendChild(svg);
   वर्तमानSVG = svg;
   दृश्यनियन्त्रणम्(svg);
@@ -1254,6 +1259,7 @@ function पादवलयचित्रणम्(प्रकारनाम)
   उपकरणपट्टस्थापनम्(svg);
   पट्टिकास्थापनम्(svg);
   पट्टिकाअद्यतनम्(svg);
+  if (वर्तमानअभिकल्प) अभिकल्पचित्रणम्(svg, वर्तमानअभिकल्प);
 }
 
 // ============================================================
@@ -1431,6 +1437,262 @@ function उपकरणपट्टस्थापनम्(svg) {
     आकारपरिवर्तनम्(svg, 1.25, vb.x + vb.width / 2, vb.y + vb.height / 2);
   };
   document.getElementById('दृश्यसमायोजन').onclick = () => दृश्यसमायोजनम्(svg);
+
+  const सञ्चिका = document.getElementById('सञ्चिकाचयनम्');
+  const भारणबटन = document.getElementById('जेसनभारणम्');
+  const स्वच्छबटन = document.getElementById('अभिकल्पस्वच्छम्');
+
+  if (भारणबटन && सञ्चिका) {
+    भारणबटन.onclick = () => सञ्चिका.click();
+    सञ्चिका.onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const पाठक = new FileReader();
+      पाठक.onload = () => {
+        try {
+          const दत्तांश = JSON.parse(पाठक.result);
+          अभिकल्पभारणम्(दत्तांश, f.name);
+        } catch (err) {
+          alert(`Invalid JSON file: ${err.message}`);
+        }
+      };
+      पाठक.readAsText(f);
+      सञ्चिका.value = '';
+    };
+  }
+  if (स्वच्छबटन) {
+    स्वच्छबटन.onclick = () => अभिकल्पस्वच्छता();
+  }
+
+  // Drag-and-drop JSON onto canvas
+  const तन्त्रपट = document.getElementById('तन्त्रपट');
+  तन्त्रपट.ondragover = (e) => e.preventDefault();
+  तन्त्रपट.ondrop = (e) => {
+    e.preventDefault();
+    const f = e.dataTransfer.files[0];
+    if (!f || !f.name.endsWith('.json')) return;
+    const पाठक = new FileReader();
+    पाठक.onload = () => {
+      try { अभिकल्पभारणम्(JSON.parse(पाठक.result), f.name); } catch (_) {}
+    };
+    पाठक.readAsText(f);
+  };
+}
+
+// ============================================================
+// जेसनविश्लेषणम् & अभिकल्पचित्रणम् — nextpnr-ecp5 JSON Loader & Overlay
+// ============================================================
+function जेसनविश्लेषणम्(दत्तांश, सञ्चिकानाम) {
+  const modules = दत्तांश.modules || {};
+  let topName = Object.keys(modules).find((k) => modules[k].attributes && modules[k].attributes.top) || Object.keys(modules)[0];
+  if (!topName) throw new Error('No top module found in JSON');
+  const mod = modules[topName];
+  const cells = mod.cells || {};
+  const netnames = mod.netnames || {};
+
+  const bitToNet = new Map();
+  for (const [nName, nObj] of Object.entries(netnames)) {
+    for (const b of (nObj.bits || [])) {
+      if (typeof b === 'number' && !bitToNet.has(b)) bitToNet.set(b, nName);
+    }
+  }
+
+  const कोष्ठाः = [];
+  const गणना = { LUT4: 0, FF: 0, IO: 0, BRAM: 0, DSP: 0, PLL: 0, OTHER: 0 };
+  const जालबिन्दवः = new Map();
+
+  for (const [cName, cObj] of Object.entries(cells)) {
+    const bel = (cObj.attributes && cObj.attributes.NEXTPNR_BEL) || '';
+    const m = bel.match(/X(\d+)\/Y(\d+)\/(.+)/);
+    if (!m) continue;
+    const col = parseInt(m[1], 10), row = parseInt(m[2], 10), belName = m[3];
+    const type = cObj.type || '';
+    let वर्ग = 'OTHER';
+    if (type.includes('LUT') || type.includes('COMB')) { वर्ग = 'LUT4'; गणना.LUT4++; }
+    else if (type.includes('FF')) { वर्ग = 'FF'; गणना.FF++; }
+    else if (type.includes('IO')) { वर्ग = 'IO'; गणना.IO++; }
+    else if (type.includes('DP16KD') || type.includes('EBR')) { वर्ग = 'BRAM'; गणना.BRAM++; }
+    else if (type.includes('MULT') || type.includes('ALU')) { वर्ग = 'DSP'; गणना.DSP++; }
+    else if (type.includes('PLL')) { वर्ग = 'PLL'; गणना.PLL++; }
+    else { गणना.OTHER++; }
+
+    const कोष्ठ = { नाम: cName, प्रकार: type, वर्ग, col, row, bel: belName };
+    कोष्ठाः.push(कोष्ठ);
+
+    const dirs = cObj.port_directions || {};
+    const conns = cObj.connections || {};
+    for (const [pName, bits] of Object.entries(conns)) {
+      const dir = dirs[pName] || 'input';
+      for (const b of (bits || [])) {
+        if (typeof b !== 'number') continue;
+        if (!जालबिन्दवः.has(b)) जालबिन्दवः.set(b, { नाम: bitToNet.get(b) || `net_${b}`, चालक: null, ग्राहिणः: [] });
+        const rec = जालबिन्दवः.get(b);
+        if (dir === 'output') rec.चालक = कोष्ठ;
+        else rec.ग्राहिणः.push(कोष्ठ);
+      }
+    }
+  }
+
+  return {
+    सञ्चिकानाम: सञ्चिकानाम || topName,
+    निर्माता: दत्तांश.creator || 'nextpnr-ecp5',
+    शीर्षमॉड्यूल: topName,
+    कोष्ठाः,
+    गणना,
+    जालानि: [...जालबिन्दवः.values()].filter((n) => n.चालक && n.ग्राहिणः.length > 0)
+  };
+}
+
+function अभिकल्पचित्रणम्(svg, अभिकल्प) {
+  const स्तर = svg.getElementById('स्तर-अभिकल्प');
+  if (!स्तर) return;
+  स्तर.innerHTML = '';
+
+  const सूची = svg._फलकसूची || [];
+  const { tileW, tileH, स्तम्भाः, पङ्क्तयः } = svg._परिमाण || { tileW: 1260, tileH: 810, स्तम्भाः: 28, पङ्क्तयः: 20 };
+
+  const plcList = सूची.filter((t) => !t.प्रकार);
+  const ebrList = सूची.filter((t) => t.प्रकार === 'EBR');
+  const dspList = सूची.filter((t) => t.प्रकार === 'DSP');
+  const ioList  = सूची.filter((t) => t.प्रकार === 'IO');
+  const pllList = सूची.filter((t) => t.प्रकार === 'PLL');
+
+  const फलकचयनम् = (c) => {
+    if (c.वर्ग === 'IO') {
+      if (c.col === 0) return ioList.find((t) => t.किनारा === 'L' && t.सूचक === ((c.row % पङ्क्तयः) + 1)) || ioList[0];
+      if (c.row === 0) return ioList.find((t) => t.किनारा === 'B' && t.सूचक === ((c.col % स्तम्भाः) + 1)) || ioList[0];
+      return ioList.find((t) => t.किनारा === 'R' && t.सूचक === ((c.row % पङ्क्तयः) + 1)) || ioList[0];
+    }
+    if (c.वर्ग === 'BRAM') return ebrList.find((t) => t.row === ((c.row % पङ्क्तयः) + 1)) || ebrList[0];
+    if (c.वर्ग === 'DSP')  return dspList.find((t) => t.row === ((c.row % पङ्क्तयः) + 1)) || dspList[0];
+    if (c.वर्ग === 'PLL')  return pllList[0];
+    const tc = Math.max(1, Math.min(स्तम्भाः, c.col || 1));
+    const tr = Math.max(1, Math.min(पङ्क्तयः, (c.row || 0) + 1));
+    return plcList.find((t) => t.col === tc && t.row === tr) || plcList[(tc * 7 + tr) % plcList.length];
+  };
+
+  const फलककोष्ठाः = new Map();
+  const कोष्ठकेन्द्र = new Map();
+  for (const c of अभिकल्प.कोष्ठाः) {
+    const t = फलकचयनम्(c);
+    if (!t) continue;
+    if (!फलककोष्ठाः.has(t)) फलककोष्ठाः.set(t, []);
+    फलककोष्ठाः.get(t).push(c);
+    const tw = t.w || tileW, th = t.h || tileH;
+    कोष्ठकेन्द्र.set(c, { x: t.ox + tw / 2, y: t.oy + th / 2 });
+  }
+
+  const वर्गवर्ण = { LUT4: '#00d4ff', FF: '#2ecc71', IO: '#ffd27f', BRAM: '#bb8fce', DSP: '#1abc9c', PLL: '#ff6b6b', OTHER: '#f5b041' };
+  for (const [t, list] of फलककोष्ठाः.entries()) {
+    const tw = t.w || tileW, th = t.h || tileH;
+    const मुख्य = list[0];
+    const वर्ण = वर्गवर्ण[मुख्य.वर्ग] || '#00ffcc';
+    const g = नवतत्त्वम्('g', { class: 'द्वारखण्ड' });
+    const tt = नवतत्त्वम्('title');
+    tt.textContent = list.map((x) => `${x.नाम} (${x.प्रकार}) @ ${x.bel}`).join('\n');
+    g.appendChild(tt);
+    g.appendChild(नवतत्त्वम्('rect', {
+      x: t.ox + 6, y: t.oy + 6, width: tw - 12, height: th - 12,
+      fill: वर्ण, 'fill-opacity': '0.18', stroke: वर्ण, 'stroke-width': t.प्रकार === 'IO' ? '6' : '12', rx: '10'
+    }));
+    const lbl = नवतत्त्वम्('text', {
+      x: t.ox + tw / 2, y: t.oy + (t.प्रकार === 'IO' ? th / 2 + 10 : th - 48),
+      fill: '#ffffff', 'font-size': t.प्रकार === 'IO' ? '26' : '54', 'font-weight': '700',
+      'text-anchor': 'middle', 'font-family': 'monospace', 'pointer-events': 'none'
+    });
+    lbl.textContent = list.length === 1 ? मुख्य.नाम : `${list.length} cells (${मुख्य.वर्ग})`;
+    g.appendChild(lbl);
+    स्तर.appendChild(g);
+  }
+
+  for (const n of अभिकल्प.जालानि) {
+    const src = कोष्ठकेन्द्र.get(n.चालक);
+    if (!src) continue;
+    const isClk = /clk|sck|clock/i.test(n.नाम);
+    const वर्ण = isClk ? '#ff5252' : '#00ffcc';
+    for (const sk of n.ग्राहिणः) {
+      const dst = कोष्ठकेन्द्र.get(sk);
+      if (!dst || (src.x === dst.x && src.y === dst.y)) continue;
+      const midX = (src.x + dst.x) / 2;
+      तारनिर्माणम्(स्तर, 'path', {
+        d: `M${src.x},${src.y} L${midX},${src.y} L${midX},${dst.y} L${dst.x},${dst.y}`,
+        fill: 'none', stroke: वर्ण, 'stroke-width': isClk ? '10' : '7',
+        'stroke-dasharray': isClk ? '24,12' : 'none', opacity: isClk ? '0.85' : '0.7'
+      }, `JSON_${n.नाम}`, '');
+    }
+  }
+}
+
+function अभिकल्पसारांशअद्यतनम्(अभिकल्प) {
+  const फलक = document.getElementById('अभिकल्पसारांश');
+  if (!फलक) return;
+  if (!अभिकल्प) {
+    फलक.innerHTML = `<div class="सारांशशीर्षक">Design Overlay</div><div class="सारांशसंकेत">Upload or drop a <code>nextpnr-ecp5</code> JSON file to visualize placed cells and nets.</div>`;
+    return;
+  }
+  const g = अभिकल्प.गणना;
+  फलक.innerHTML = `
+    <div class="सारांशशीर्षक">Loaded Design</div>
+    <div class="सारांशनाम">${अभिकल्प.सञ्चिकानाम} (${अभिकल्प.शीर्षमॉड्यूल})</div>
+    <div class="सारांशपङ्क्ति"><span>Total Cells</span><span class="सारांशमान">${अभिकल्प.कोष्ठाः.length}</span></div>
+    <div class="सारांशपङ्क्ति"><span>LUT4</span><span class="सारांशमान">${g.LUT4}</span></div>
+    <div class="सारांशपङ्क्ति"><span>FF (TRELLIS_FF)</span><span class="सारांशमान">${g.FF}</span></div>
+    <div class="सारांशपङ्क्ति"><span>IO (TRELLIS_IO)</span><span class="सारांशमान">${g.IO}</span></div>
+    <div class="सारांशपङ्क्ति"><span>BRAM (DP16KD)</span><span class="सारांशमान">${g.BRAM}</span></div>
+    <div class="सारांशपङ्क्ति"><span>DSP (sysDSP)</span><span class="सारांशमान">${g.DSP}</span></div>
+    <div class="सारांशपङ्क्ति"><span>PLL (EHXPLLL)</span><span class="सारांशमान">${g.PLL}</span></div>
+    <div class="सारांशपङ्क्ति"><span>Routed Nets</span><span class="सारांशमान">${अभिकल्प.जालानि.length}</span></div>
+  `;
+}
+
+function अभिकल्पभारणम्(दत्तांश, सञ्चिकानाम) {
+  वर्तमानअभिकल्प = जेसनविश्लेषणम्(दत्तांश, सञ्चिकानाम);
+  window.वर्तमानअभिकल्प = वर्तमानअभिकल्प;
+  window.वर्तमानप्रकार = वर्तमानप्रकार;
+  window._मूलजेसन = { दत्तांश, सञ्चिकानाम };
+  अभिकल्पसारांशअद्यतनम्(वर्तमानअभिकल्प);
+  if (वर्तमानSVG) अभिकल्पचित्रणम्(वर्तमानSVG, वर्तमानअभिकल्प);
+  const फ्रेम = document.getElementById('जालफ्रेम');
+  if (फ्रेम && फ्रेम.contentWindow) {
+    फ्रेम.contentWindow.postMessage({ type: 'LOAD_PNR_JSON', data: दत्तांश, name: सञ्चिकानाम }, '*');
+  }
+}
+
+function अभिकल्पस्वच्छता() {
+  वर्तमानअभिकल्प = null;
+  window.वर्तमानअभिकल्प = null;
+  window._मूलजेसन = null;
+  अभिकल्पसारांशअद्यतनम्(null);
+  if (वर्तमानSVG) {
+    const स्तर = वर्तमानSVG.getElementById('स्तर-अभिकल्प');
+    if (स्तर) स्तर.innerHTML = '';
+  }
+}
+
+async function उदाहरणभारणम्() {
+  try {
+    const res = await fetch('../tests/bit_to_html/test_data/sample_pnr.json');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    अभिकल्पभारणम्(await res.json(), 'sample_pnr.json');
+  } catch (_) {
+    अभिकल्पभारणम्({
+      creator: 'nextpnr-ecp5 (embedded example)',
+      modules: {
+        top: {
+          attributes: { top: '00000001' },
+          cells: {
+            clk_ibuf: { type: 'TRELLIS_IO', attributes: { NEXTPNR_BEL: 'X0/Y7/PIOA' }, port_directions: { O: 'output' }, connections: { O: [3] } },
+            count_lut_0: { type: 'LUT4', attributes: { NEXTPNR_BEL: 'X3/Y0/SLICEA_LUT0' }, port_directions: { A: 'input', Z: 'output' }, connections: { A: [14], Z: [22] } },
+            count_ff_0: { type: 'TRELLIS_FF', attributes: { NEXTPNR_BEL: 'X3/Y0/SLICEA_FF0' }, port_directions: { CLK: 'input', DI: 'input', Q: 'output' }, connections: { CLK: [3], DI: [22], Q: [14] } },
+            led_obuf_0: { type: 'TRELLIS_IO', attributes: { NEXTPNR_BEL: 'X9/Y0/PIOA' }, port_directions: { I: 'input' }, connections: { I: [14] } },
+            config_bram: { type: 'DP16KD', attributes: { NEXTPNR_BEL: 'X5/Y5/BRAM0' }, port_directions: { CLKA: 'input', ADA0: 'input' }, connections: { CLKA: [3], ADA0: [14] } },
+            mult_inst: { type: 'MULT18X18D', attributes: { NEXTPNR_BEL: 'X7/Y5/DSP0' }, port_directions: { CLK0: 'input', A0: 'input' }, connections: { CLK0: [3], A0: [14] } }
+          },
+          netnames: { clk: { bits: [3] }, 'led[0]': { bits: [14] }, 'count_next[0]': { bits: [22] } }
+        }
+      }
+    }, 'sample_pnr.json (embedded)');
+  }
 }
 
 function स्तरफलकनिर्माणम्() {
@@ -1480,5 +1742,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
   स्तरफलकनिर्माणम्();
+  अभिकल्पसारांशअद्यतनम्(null);
   पादवलयचित्रणम्(वर्तमानप्रकार);
 });

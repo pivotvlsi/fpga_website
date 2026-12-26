@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIVOT VLSI | ECP5 Tcl Console Documentation</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #060b1a; color: #e2e8f0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+  }
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(6, 11, 26, 0.94); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 24px;
+  }
+  header .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; color: #00ffcc; }
+  header img { width: 34px; height: 34px; border-radius: 50%; }
+  header a { color: #cbd5e1; text-decoration: none; font-size: 13px; margin-left: 20px; }
+  header a:hover { color: #00d4ff; }
+  main { max-width: 960px; margin: 28px auto 60px; padding: 0 20px; }
+  h1 { color: #00ffcc; font-size: 24px; margin-bottom: 8px; }
+  h2 { color: #00d4ff; font-size: 17px; margin: 28px 0 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 6px; }
+  p { color: #cbd5e1; margin-bottom: 12px; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 13px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; vertical-align: top; }
+  th { color: #7fb3e8; background: rgba(255,255,255,0.03); }
+  code {
+    background: rgba(0, 212, 255, 0.1); color: #00ffcc;
+    padding: 2px 6px; border-radius: 4px; font-family: 'Consolas', monospace; font-size: 12.5px;
+  }
+  pre {
+    background: #050914; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+    font-family: 'Consolas', monospace; font-size: 13px; color: #e2e8f0; margin: 10px 0 16px;
+  }
+  .prompt { color: #00ffcc; font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="https://pivotvlsi.in/home_page/company_logo.png" alt="PIVOT VLSI Logo">
+    <span>PIVOT VLSI — ECP5 Tcl Console Guide</span>
+  </div>
+  <nav>
+    <a href="../ecp5/ecp5.html">ECP5 Viewer</a>
+    <a href="../netlist/netlist.html">Netlist Viewer</a>
+  </nav>
+</header>
+
+<main>
+  <h1>ECP5 Interactive Tcl Console Documentation</h1>
+  <p>The <strong>Tcl Console</strong> tab in the ECP5 Fabric Viewer lets you inspect placed cells, trace netlist fanin/fanout, set clock constraints, and generate estimated Static Timing Analysis (STA) reports directly from a loaded <code>nextpnr-ecp5 --write</code> JSON file.</p>
+
+  <h2>1. Getting Started</h2>
+  <p>1. Open the <strong>FPGA_viewer</strong> tab and upload (or drag-and-drop) a <code>nextpnr-ecp5</code> <code>.json</code> file.<br>
+     2. Switch to the <strong>Tcl Console</strong> tab.<br>
+     3. Type commands at the <code>PIVOT&gt;</code> prompt and press <strong>Enter</strong> (use <code>↑</code> / <code>↓</code> for command history).</p>
+
+  <h2>2. Command Reference</h2>
+  <table>
+    <thead>
+      <tr><th>Command</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>help</code></td><td>Display all available Tcl commands.</td></tr>
+      <tr><td><code>clear</code></td><td>Clear the Tcl console output area.</td></tr>
+      <tr><td><code>puts &lt;text&gt;</code></td><td>Print text to the console.</td></tr>
+      <tr><td><code>get_modules [pattern] [-of_instances &lt;inst&gt;] [-top]</code></td><td>List modules/primitive types, or query the module of a specific instance (e.g. <code>get_modules -of_instances count_lut_0</code>).</td></tr>
+      <tr><td><code>get_ports [pattern] [-direction in|out] [-of_nets &lt;net&gt;]</code></td><td>List top-level ports filtered by direction or net.</td></tr>
+      <tr><td><code>get_instances [pattern] [-of_modules &lt;m&gt;] [-of_nets &lt;n&gt;] [-of_pins &lt;p&gt;]</code></td><td>List placed instances by module/type (e.g. <code>get_instances -of_modules LUT4</code>), connected net, or pin.</td></tr>
+      <tr><td><code>get_pins [-of_instances &lt;inst&gt;] [-of_nets &lt;net&gt;] [-direction in|out]</code></td><td>List pins on an instance or driver/load pins on a net.</td></tr>
+      <tr><td><code>get_nets [pattern] [-of_instances &lt;inst&gt;] [-of_pins &lt;p&gt;] [-of_ports &lt;port&gt;]</code></td><td>List routed nets matching pattern or connected to an instance, pin, or port.</td></tr>
+      <tr><td><code>report_module &lt;mod&gt;</code></td><td>Report all placed instances of a module/primitive type (e.g. <code>report_module DP16KD</code>).</td></tr>
+      <tr><td><code>report_instance &lt;inst&gt;</code></td><td>Show an instance's primitive type, BEL location (<code>X/Y</code>), and fanin/fanout nets.</td></tr>
+      <tr><td><code>report_net &lt;net&gt;</code></td><td>Report a net's driver instance and all load instances with Manhattan tile distances.</td></tr>
+      <tr><td><code>get_fanout &lt;inst&gt;</code></td><td>Trace all outgoing nets and downstream load instances.</td></tr>
+      <tr><td><code>get_fanin &lt;inst&gt;</code></td><td>Trace all incoming nets and upstream driver instances.</td></tr>
+      <tr><td><code>report_gates</code></td><td>Print primitive / gate count summary (<code>LUT4</code>, <code>FF</code>, <code>IO</code>, <code>BRAM</code>, <code>DSP</code>, <code>PLL</code>, nets).</td></tr>
+      <tr><td><code>create_clock -period &lt;ns&gt; [get_ports clk]</code></td><td>Set the target clock period in nanoseconds for setup slack calculation (default: <code>10.0 ns</code>).</td></tr>
+      <tr><td><code>report_timing [-speed 6|7|8] [-npaths N]</code></td><td>Run estimated STA for ECP5 speed grade <code>-6</code>, <code>-7</code>, or <code>-8</code> and open a new closable <strong>Timing #N</strong> tab.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Example Session</h2>
+<pre><span class="prompt">PIVOT&gt;</span> report_utilization
+Device: LFE5U-25F
+Cells: 39 | LUT4: 12 | FF: 11 | IO: 14 | BRAM: 1 | DSP: 1 | PLL: 0 | Nets: 23
+
+<span class="prompt">PIVOT&gt;</span> get_cells count_lut_*
+count_lut_0 (LUT4 @ X3/Y0)
+count_lut_1 (LUT4 @ X3/Y1)
+
+<span class="prompt">PIVOT&gt;</span> trace_fanout count_lut_0
+Fanout of count_lut_0 (LUT4 @ X3/Y0):
+  --[count_next[0]]--&gt; count_ff_0 (FF @ X3/Y0, d=0)
+
+<span class="prompt">PIVOT&gt;</span> create_clock -period 8.0 [get_ports clk]
+Clock constraint set: period = 8 ns (125.00 MHz)
+
+<span class="prompt">PIVOT&gt;</span> report_timing -speed 7 -npaths 10
+Opened [Timing #1 (-7)] — Worst Path: 4.52 ns | Est. Fmax: 221.24 MHz</pre>
+</main>
+</body>
+</html>
