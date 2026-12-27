@@ -162,7 +162,7 @@ function टीसीएलनिष्पादनम्(आदेश) {
 
   if (cmd === 'help') {
     return [
-      'PIVOT Tessent-Style Netlist & Timing Shell Commands:',
+      'PIVOT Netlist & Timing Shell Commands:',
       '  help                                                              Show this help',
       '  clear                                                             Clear terminal (or Ctrl+L)',
       '  get_modules [pattern] [-of_instances <inst>] [-top]               List modules / primitive types',

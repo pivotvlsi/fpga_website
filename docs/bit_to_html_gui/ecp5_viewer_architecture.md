@@ -128,6 +128,11 @@
 92. > "In netlist viewer, just remove side bar and give a textbox and search button to sarch. also put line numbers" (removed sidebar in `netlist/`, added toolbar search box + Search button with match counter, and numbered read-only netlist view)
 93. > "only if we load a json, there should be netlist" (removed auto-load of `sample_pnr.json` in `netlist/netlist.js` so netlist stays empty until user loads a JSON)
 94. > "why there is seperate upload button in netlist viewer? also create copy button to copy text in netlist viewer. only icon and not text" (removed separate upload button in `netlist/netlist.html`, made Search icon-only, and added icon-only Copy button)
+95. > "in PLC2 logic tiles, not showing the mux. show mux in top layer and all the muxes as well. it can overlap with bottom layer as well" (made MUX elements visible at all zoom levels via CSS override for `#स्तर-मुक्स`)
+96. > "zoom into one PLC2 tile and check if all muxes are clear. also make wires in seperate layer. also wires layer selectable. connections also same as ECP5, dont simplify for visualisation" (created separate `स्तर-तार` Wires layer with toggle in sidebar, moved internal routing wires from `जालिकास्तर` to `तारस्तर`)
+97. > "can u check plc.html?" (opened and inspected PLC2 standalone viewer — confirmed 9 toggleable layers rendering correctly)
+98. > "is it as per ECP5? all wire shouldnot hang, each wire should have mux/crossbar like that" (replaced all plain circle dots at wire-to-routing-channel junctions with crossbar PIP switch symbols `स्विचबिन्दुनिर्माणम्` — local bus endpoints, M0/M1 DI mux inputs, CE/CLK/LSR control bus taps, F8 bus taps)
+99. > "in tool.html, we are going to create fpga.online ourself. create gui and tools there. also create a form saying 59/hour ok for user and whether they will use it" (rebuilt `tools/tools.html` as fpga.online landing page with hero, 6-card tools suite grid with status badges, embedded IDE, and pricing/interest survey form with $59/hr pricing card, 5 questions stored to localStorage)
 
 ---
 

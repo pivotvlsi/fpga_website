@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://fpga.pivotvlsi.in/</loc>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://fpga.pivotvlsi.in/ecp5/ecp5.html</loc>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://fpga.pivotvlsi.in/tools/tools.html</loc>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://fpga.pivotvlsi.in/courses/courses.html</loc>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://fpga.pivotvlsi.in/pricing/pricing.html</loc>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://fpga.pivotvlsi.in/docs/tcl_docs.html</loc>
+    <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://fpga.pivotvlsi.in/about_us/about_us.html</loc>
+    <priority>0.70</priority>
+  </url>
+  <url>
+    <loc>https://fpga.pivotvlsi.in/contact/contact.html</loc>
+    <priority>0.70</priority>
+  </url>
+</urlset>

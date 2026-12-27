@@ -197,10 +197,14 @@ body {
 }
 
 .परिचय-जालम् {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 40px;
+    display: flex;
+    justify-content: center;
     align-items: center;
+}
+
+.परिचय-जालम् .चित्रपट-कार्ड {
+    width: 100%;
+    max-width: 760px;
 }
 
 .परिचय-पट्टिका {

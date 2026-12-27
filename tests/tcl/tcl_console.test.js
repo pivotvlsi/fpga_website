@@ -1,7 +1,7 @@
 'use strict';
 
 // ============================================================
-// Unit Tests: PIVOT Tessent-Style Tcl Console Commands
+// Unit Tests: PIVOT Tcl Console Commands
 // Tests all commands & -of_* options in ecp5/ecp5_tabs.js against tests/sample_pnr.json
 // Run with: node tests/tcl/tcl_console.test.js
 // ============================================================
@@ -69,7 +69,7 @@ function परीक्षणम्(नाम, fn) {
   console.log(`  PASS: ${नाम}`);
 }
 
-console.log('Running PIVOT Tessent-Style Tcl Console tests...');
+console.log('Running PIVOT Tcl Console tests...');
 
 परीक्षणम्('help & puts commands', () => {
   assert.ok(टीसीएलनिष्पादनम्('help').includes('get_modules'));

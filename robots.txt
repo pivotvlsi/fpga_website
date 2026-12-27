@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fpga.pivotvlsi.in/sitemap.xml

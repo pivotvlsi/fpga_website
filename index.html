@@ -7,10 +7,24 @@
     <meta name="description" content="Open-source browser-based FPGA design visualization tools by PIVOT VLSI. Visualize post-PnR netlists for Lattice ECP5 and more.">
     <meta name="keywords" content="FPGA, ECP5, Lattice, Fabric Viewer, PnR, nextpnr, Yosys, PIVOT VLSI">
     <meta name="author" content="PIVOT VLSI">
-    <meta property="og:title" content="PIVOT VLSI | FPGA Tools">
-    <meta property="og:description" content="Interactive browser-based tools for FPGA design visualization and analysis.">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="PIVOT VLSI | FPGA Viewer &amp; Remote FPGA Lab">
+    <meta property="og:description" content="Interactive browser-based Lattice ECP5 FPGA fabric viewer, netlist explorer, Tcl console, and remote FPGA programming lab.">
     <meta property="og:type" content="website">
-    <link rel="canonical" href="https://pivotvlsi.in/fpga/">
+    <meta property="og:url" content="https://fpga.pivotvlsi.in/">
+    <meta property="og:image" content="https://pivotvlsi.in/home_page/company_logo.png">
+    <meta name="twitter:card" content="summary">
+    <link rel="canonical" href="https://fpga.pivotvlsi.in/">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "PIVOT VLSI FPGA Tools",
+      "url": "https://fpga.pivotvlsi.in/",
+      "description": "Browser-based Lattice ECP5 FPGA fabric viewer, gate-level netlist explorer, Tcl console, STA timing analyzer, and remote FPGA programming lab.",
+      "publisher": { "@type": "Organization", "name": "PIVOT VLSI", "url": "https://pivotvlsi.in" }
+    }
+    </script>
     <link rel="stylesheet" href="home_page/home_page.css">
 </head>
 
@@ -18,29 +32,20 @@
 
     <header id="शीर्षपट्टिका">
         <div id="चिह्नपात्रम्">
-            <img src="https://pivotvlsi.in/home_page/company_logo.png" alt="PIVOT VLSI Logo" id="चिह्नम्">
+            <a href="https://pivotvlsi.in" title="PIVOT VLSI">
+                <img src="https://pivotvlsi.in/home_page/company_logo.png" alt="PIVOT VLSI Logo" id="चिह्नम्">
+            </a>
         </div>
         <ul id="मार्गसञ्चारकडी">
-            <li><a href="https://pivotvlsi.in">Home</a></li>
-            <li><a href="ecp5/ecp5.html">ECP5 Viewer</a></li>
-            <li><a href="https://pivotvlsi.in/educational_program/educational_program.html">Courses</a></li>
-            <li><a href="https://pivotvlsi.in/about_us/about_us.html">About</a></li>
-            <li><a href="https://pivotvlsi.in/home_page/contact.html">Contact</a></li>
+            <li><a href="https://fpga.pivotvlsi.in">Home</a></li>
+            <li><a href="ecp5/ecp5.html">FPGA Viewer</a></li>
+            <li><a href="tools/tools.html">Tools</a></li>
+            <li><a href="courses/courses.html">Courses</a></li>
+            <li><a href="pricing/pricing.html">Pricing</a></li>
+            <li><a href="about_us/about_us.html">About</a></li>
+            <li><a href="contact/contact.html">Contact</a></li>
         </ul>
     </header>
-
-    <!-- Announcement Ticker -->
-    <aside class="workshop-ticker-wrap" aria-label="Announcement">
-        <div class="ticker-badge">
-            <span class="pulsing-dot"></span> New Tool
-        </div>
-        <div class="ticker-content-track">
-            <div class="ticker-text">
-                &#x1F9E9; <strong>ECP5 Fabric Layout Viewer:</strong> Visualize full Lattice ECP5 chip with design overlay — LUTs, FFs, BRAMs, DSPs, switch matrices &amp; routed nets! <a href="ecp5/ecp5.html" class="ticker-link">Try Now &rarr;</a>
-            </div>
-        </div>
-        <a href="ecp5/ecp5.html" class="ticker-action-btn">Launch Viewer</a>
-    </aside>
 
     <main id="मुख्यपृष्ठम्">
         <h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);border:0;">
@@ -48,20 +53,6 @@
 
         <section class="संस्थाचित्र-पात्रम्">
             <div class="चित्र-प्रकाशः परिचय-जालम्">
-                <div class="परिचय-पाठः">
-                    <span class="परिचय-पट्टिका">Lattice ECP5 · nextpnr · Yosys · Open Source</span>
-                    <h2>Visualize Your FPGA Design on the Full Chip Grid</h2>
-                    <p>Load a post-PnR JSON netlist from nextpnr-ecp5 and see your design placed on the complete ECP5 chip — LUTs, FFs, BRAMs, DSPs, I/O pads, switch matrices, and routed nets with Innovus-style toggleable layers.</p>
-                    <div class="क्रिया-समूहः">
-                        <a href="ecp5/ecp5.html" class="दीप्ति-कुञ्जिका भरित-कुञ्जिका">Launch Viewer</a>
-                        <a href="#features" class="दीप्ति-कुञ्जिका">Features</a>
-                    </div>
-                    <div class="संख्या-पट्टी">
-                        <div><strong>4</strong><span>ECP5 Variants</span></div>
-                        <div><strong>11</strong><span>Toggleable Layers</span></div>
-                        <div><strong>100%</strong><span>Open Source</span></div>
-                    </div>
-                </div>
                 <div class="परिचय-कार्ड चित्रपट-कार्ड">
                     <iframe src="home_page/fpga_animation.html" class="चित्रपट-फ्रेम" title="FPGA Fabric Animation"></iframe>
                 </div>
@@ -77,8 +68,8 @@
                 </div>
                 <div class="सम्पर्क-स्तम्भः">
                     <h3>More Tools</h3>
-                    <p style="color:#cbd5e1;margin-bottom:20px;">Additional FPGA design tools — timing analysis, utilization reports, bitstream inspection, and support for more Lattice devices — coming soon.</p>
-                    <span class="दीप्ति-कुञ्जिका" style="opacity:0.4;cursor:default">Coming Soon</span>
+                    <p style="color:#cbd5e1;margin-bottom:20px;">Remote FPGA programming lab — upload bitstreams, toggle virtual switches &amp; buttons, and watch live hardware output over the internet.</p>
+                    <a href="tools/tools.html" class="दीप्ति-कुञ्जिका">Explore Tools</a>
                 </div>
             </div>
         </section>
@@ -113,17 +104,13 @@
             </div>
             <div class="footer-section">
                 <h4>Quick Links</h4>
-                <a href="https://pivotvlsi.in">Home</a>
-                <a href="ecp5/ecp5.html">ECP5 Viewer</a>
-                <a href="https://pivotvlsi.in/educational_program/educational_program.html">Courses</a>
-                <a href="https://pivotvlsi.in/about_us/about_us.html">About</a>
-                <a href="https://pivotvlsi.in/home_page/contact.html">Contact</a>
-            </div>
-            <div class="footer-section">
-                <h4>Open Source</h4>
-                <a href="https://github.com/YosysHQ/yosys" target="_blank" rel="noopener noreferrer">Yosys</a>
-                <a href="https://github.com/YosysHQ/nextpnr" target="_blank" rel="noopener noreferrer">nextpnr</a>
-                <a href="https://github.com/YosysHQ/prjtrellis" target="_blank" rel="noopener noreferrer">Project Trellis</a>
+                <a href="https://fpga.pivotvlsi.in">Home</a>
+                <a href="ecp5/ecp5.html">FPGA Viewer</a>
+                <a href="tools/tools.html">Tools</a>
+                <a href="courses/courses.html">Courses</a>
+                <a href="pricing/pricing.html">Pricing</a>
+                <a href="about_us/about_us.html">About</a>
+                <a href="contact/contact.html">Contact</a>
             </div>
             <div class="footer-section">
                 <h4>Contact</h4>
